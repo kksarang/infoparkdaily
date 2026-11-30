@@ -43,6 +43,8 @@
   const quickSort = document.getElementById("jobs-quick-sort");
   const activeChipsEl = document.getElementById("jobs-active-chips");
   const yearsBar = document.getElementById("jobs-years");
+  const salaryBar = document.getElementById("jobs-salary");
+  const skillBar = document.getElementById("jobs-skill");
 
   if (!grid || typeof JOBS === "undefined") return;
   if (!window.IPDJobDeadline) {
@@ -144,14 +146,16 @@
   let sortMode = "newest";
   let activePark = "all";
   let activePosted = "all";
-  let activeCity = "all";
-  let activeSector = "all";
+  const activeCities = new Set();
+  const activeSectors = new Set();
   let activeEducation = "all";
   let activeMode = "all";
   let activeEmpType = "all";
   let activeCompanyType = "all";
   let activeExp = "all";
-  let activeYears = "all";
+  const activeYearSet = new Set();
+  const activeSkills = new Set();
+  let activeSalary = "all";
   let roleQuery = "";
   let visibleCount = PAGE_SIZE;
   /** @type {{ key: string, label: string, count: number }[]} */
@@ -529,6 +533,9 @@
       const type = employmentType(job);
       return type.includes("internship") || type.includes("apprenticeship");
     }
+    if (activeFilter === "parttime") return jobEmpType(job) === "parttime";
+    if (activeFilter === "contract") return jobEmpType(job) === "contract";
+    if (activeFilter === "apprenticeship") return jobEmpType(job) === "apprenticeship";
     return job.experience === activeFilter;
   }
 
@@ -555,12 +562,21 @@
     if (isHospitalJob(job) || /hospital|medical (?:centre|center|college|trust)|clinic|healthcare/i.test(job.company || "")) {
       sectors.add("healthcare");
     }
+    const roleBlob = `${(job.roles || []).join(" ")} ${job.industry || ""} ${tags.join(" ")} ${job.jobFamily || ""} ${job.department || ""}`;
+    if (/\bfinance\b|accountant|accounting|procure to pay|order to cash|record to report|\btaxation\b|\baudit\b/i.test(roleBlob)) {
+      sectors.add("finance");
+    }
+    if (/\bsales\b|business development|\bbdm\b/i.test(roleBlob)) sectors.add("sales");
+    if (/\bbpo\b|\bkpo\b|voice process|customer (?:service|support|care)|back office|shared services/i.test(roleBlob)) {
+      sectors.add("bpo");
+    }
     if (!sectors.has("healthcare") && !sectors.has("government") && !isNonITJob(job)) sectors.add("it");
     return sectors;
   }
 
   // Education levels are read only from what the listing states, never inferred from the role.
   const EDUCATION_PATTERNS = {
+    sslc: /\bsslc\b|\b10th\b|matriculation|\bclass\s*10\b/i,
     plustwo: /\bplus\s*two\b|\b10\s*\+\s*2\b|\+2\b|\b12th\b|higher secondary|\bhsc\b/i,
     iti: /\biti\b|\bncvt\b|\bnctvt\b/i,
     diploma: /\bdiploma\b|\bgnm\b|\bd\.?\s?pharm\b/i,
@@ -577,13 +593,22 @@
   }
 
   function matchesSector(job) {
-    return activeSector === "all" || jobSectors(job).has(activeSector);
+    if (activeSectors.size === 0) return true;
+    const sectors = jobSectors(job);
+    for (const sector of activeSectors) {
+      if (sectors.has(sector)) return true;
+    }
+    return false;
   }
 
   function matchesEducation(job) {
     if (activeEducation === "all") return true;
+    const text = educationText(job);
+    if (activeEducation === "graduate") {
+      return EDUCATION_PATTERNS.degree.test(text) || EDUCATION_PATTERNS.pg.test(text);
+    }
     const pattern = EDUCATION_PATTERNS[activeEducation];
-    return Boolean(pattern && pattern.test(educationText(job)));
+    return Boolean(pattern && pattern.test(text));
   }
 
   function openToFreshers(job) {
@@ -601,10 +626,12 @@
      Read from the listing's stated range ("2–5 years", "3+ years", "0-1 year", "Fresher").
      A job matches a band when its range overlaps the band; jobs that state no years only match "Any". */
   const YEAR_BANDS = {
-    "0-1": [0, 1], "1-2": [1, 2], "2-3": [2, 3], "3-5": [3, 5], "5-8": [5, 8], "8-12": [8, 12], "12+": [12, 99]
+    "0-1": [0, 1], "0-2": [0, 2], "1-2": [1, 2], "2-3": [2, 3], "2-5": [2, 5], "3-5": [3, 5],
+    "5-8": [5, 8], "5-10": [5, 10], "8-12": [8, 12], "10+": [10, 99], "12+": [12, 99]
   };
   const YEAR_LABELS = {
-    "0-1": "Fresher / 0–1 yr", "1-2": "1–2 yrs", "2-3": "2–3 yrs", "3-5": "3–5 yrs", "5-8": "5–8 yrs", "8-12": "8–12 yrs", "12+": "12+ yrs"
+    "0-1": "Fresher / 0–1 yr", "0-2": "0–2 yrs", "1-2": "1–2 yrs", "2-3": "2–3 yrs", "2-5": "2–5 yrs",
+    "3-5": "3–5 yrs", "5-8": "5–8 yrs", "5-10": "5–10 yrs", "8-12": "8–12 yrs", "10+": "10+ yrs", "12+": "12+ yrs"
   };
   const jobYears = memo((job) => {
     const text = String(job.experienceRange || job.experienceYears || "").toLowerCase().replace(/[–—]/g, "-");
@@ -634,7 +661,11 @@
   }
 
   function matchesYears(job) {
-    return activeYears === "all" || jobInYearBand(job, activeYears);
+    if (activeYearSet.size === 0) return true;
+    for (const band of activeYearSet) {
+      if (jobInYearBand(job, band)) return true;
+    }
+    return false;
   }
 
   function buildYearCounts() {
@@ -694,15 +725,28 @@
     kozhikode: /kozhikode|calicut|cyberpark/,
     thrissur: /thrissur|koratty/,
     kannur: /kannur/,
+    kollam: /kollam|quilon/,
+    palakkad: /palakkad|palghat/,
     bangalore: /bangalore|bengaluru/,
     chennai: /chennai/,
     hyderabad: /hyderabad/,
     pune: /\bpune\b/,
-    mumbai: /mumbai|powai/
+    mumbai: /mumbai|powai/,
+    delhi: /\bdelhi\b/,
+    noida: /noida/,
+    gurugram: /gurugram|gurgaon/,
+    jaipur: /jaipur/,
+    coimbatore: /coimbatore/,
+    kolkata: /kolkata|calcutta/,
+    ahmedabad: /ahmedabad/,
+    mysore: /mysore|mysuru/
   };
   const CITY_LABELS = {
     kochi: "Kochi", trivandrum: "Trivandrum", kozhikode: "Kozhikode", thrissur: "Thrissur", kannur: "Kannur",
-    bangalore: "Bangalore", chennai: "Chennai", hyderabad: "Hyderabad", pune: "Pune", mumbai: "Mumbai"
+    kollam: "Kollam", palakkad: "Palakkad",
+    bangalore: "Bangalore", chennai: "Chennai", hyderabad: "Hyderabad", pune: "Pune", mumbai: "Mumbai",
+    delhi: "Delhi", noida: "Noida", gurugram: "Gurugram", jaipur: "Jaipur", coimbatore: "Coimbatore",
+    kolkata: "Kolkata", ahmedabad: "Ahmedabad", mysore: "Mysore"
   };
 
   function cityTextMatches(text, city) {
@@ -730,8 +774,11 @@
   }
 
   function matchesCity(job) {
-    if (activeCity === "all" || !CITY_PATTERNS[activeCity]) return true;
-    return jobInCity(job, activeCity);
+    if (activeCities.size === 0) return true;
+    for (const city of activeCities) {
+      if (CITY_PATTERNS[city] && jobInCity(job, city)) return true;
+    }
+    return false;
   }
 
   function buildCityCounts() {
@@ -751,9 +798,97 @@
     if (posted === null) return false;
     const today = todayStart();
     if (activePosted === "today") return posted >= today;
+    if (activePosted === "3days") return posted >= today - 2 * DAY_MS;
     if (activePosted === "week") return posted >= today - 6 * DAY_MS;
+    if (activePosted === "2weeks") return posted >= today - 13 * DAY_MS;
     if (activePosted === "month") return posted >= today - 29 * DAY_MS;
     return true;
+  }
+
+  const SALARY_BANDS = {
+    under3: [0, 3],
+    "3-6": [3, 6],
+    "6-10": [6, 10],
+    "10-20": [10, 20],
+    "20+": [20, 200]
+  };
+  const SALARY_LABELS = {
+    under3: "Under ₹3 LPA",
+    "3-6": "₹3–6 LPA",
+    "6-10": "₹6–10 LPA",
+    "10-20": "₹10–20 LPA",
+    "20+": "₹20 LPA+"
+  };
+
+  const jobSalaryLakhs = memo(jobSalaryLakhsRaw);
+  function jobSalaryLakhsRaw(job) {
+    const raw = String(job.salary || job.salaryRange || "").trim();
+    if (!raw) return null;
+    const text = raw.replace(/[–—]/g, "-").replace(/,/g, "");
+    const lower = text.toLowerCase();
+    if ((/\$|\busd\b|\beur\b|\bgbp\b/.test(lower)) && !/₹|inr|\blpa\b|lakhs?|lacs?/.test(lower)) return null;
+    const nums = (text.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((n) => n > 0 && n < 100000000);
+    if (!nums.length) return null;
+    const monthly = /per month|\/\s*month|\bp\.?\s?m\b|monthly/.test(lower) && !/\blpa\b|lakhs?|lacs?|per annum|per year|annum|yearly|\/\s*year/.test(lower);
+    const toLpa = (n) => {
+      if (monthly) return n >= 1000 ? (n * 12) / 100000 : n;
+      if (n >= 100000) return n / 100000;
+      return n;
+    };
+    const vals = nums.map(toLpa).filter((n) => n > 0 && n <= 200);
+    if (!vals.length) return null;
+    const lo = Math.min(...vals);
+    const hi = Math.max(...vals);
+    if (/\+|above|more than|minimum|at least|over/.test(lower) && vals.length === 1) return [lo, 200];
+    if (/up ?to|under|below|less than|max/.test(lower) && vals.length === 1) return [0, hi];
+    return [lo, hi];
+  }
+
+  function matchesSalary(job) {
+    if (activeSalary === "all") return true;
+    const band = SALARY_BANDS[activeSalary];
+    if (!band) return true;
+    const pay = jobSalaryLakhs(job);
+    if (!pay) return false;
+    return pay[0] <= band[1] && pay[1] >= band[0];
+  }
+
+  const SKILL_PATTERNS = {
+    java: /\bjava\b(?!script)/i,
+    python: /\bpython\b/i,
+    javascript: /\bjavascript\b|\btypescript\b|\bnode\.?js\b/i,
+    react: /\breact(?:\.js|js)?\b/i,
+    angular: /\bangular\b/i,
+    dotnet: /\.net\b|\bdotnet\b|\bc#\b|\basp\.net\b/i,
+    sql: /\bsql\b/i,
+    sap: /\bsap\b/i,
+    aws: /\baws\b/i,
+    devops: /\bdevops\b|\bkubernetes\b|\bdocker\b/i,
+    excel: /\bexcel\b/i,
+    salesforce: /\bsalesforce\b/i
+  };
+  const SKILL_LABELS = {
+    java: "Java", python: "Python", javascript: "JavaScript", react: "React", angular: "Angular",
+    dotnet: ".NET / C#", sql: "SQL", sap: "SAP", aws: "AWS", devops: "DevOps", excel: "Excel", salesforce: "Salesforce"
+  };
+
+  const skillText = memo(skillTextRaw);
+  function skillTextRaw(job) {
+    return [job.roles, job.skills, job.requirements, job.tags]
+      .flat()
+      .concat(job.qualification || "", job.experienceRange || "", job.companyBlurb || "")
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function matchesSkill(job) {
+    if (activeSkills.size === 0) return true;
+    const text = skillText(job);
+    for (const skill of activeSkills) {
+      const pattern = SKILL_PATTERNS[skill];
+      if (pattern && pattern.test(text)) return true;
+    }
+    return false;
   }
 
   function companySlug(name) {
@@ -797,12 +932,12 @@
     if (filteredJobs().length > 0) return false;
 
     const hadScope =
-      activeLocation !== "all" || activePark !== "all" || activeCity !== "all" || defaultLocation !== "all";
+      activeLocation !== "all" || activePark !== "all" || activeCities.size > 0 || defaultLocation !== "all";
     if (!hadScope) return false;
 
     activeLocation = "all";
     activePark = "all";
-    activeCity = "all";
+    activeCities.clear();
     if (locationSelect) locationSelect.value = "all";
 
     const syncGroup = (bar, attr, value) => {
@@ -814,7 +949,7 @@
       });
     };
     syncGroup(parkBar, "park", "all");
-    syncGroup(cityBar, "city", "all");
+    syncMulti(cityBar, "city", activeCities);
     syncHeroParkButtons();
     syncUrlFromFilters();
     return true;
@@ -841,14 +976,16 @@
     if (searchQuery) params.set("q", searchQuery);
     if (activePark !== "all") params.set("park", activePark);
     if (activePosted !== "all") params.set("posted", activePosted);
-    if (activeCity !== "all") params.set("city", activeCity);
-    if (activeSector !== "all") params.set("sector", activeSector);
+    if (activeCities.size) params.set("city", [...activeCities].join(","));
+    if (activeSectors.size) params.set("sector", [...activeSectors].join(","));
     if (activeEducation !== "all") params.set("edu", activeEducation);
     if (activeMode !== "all") params.set("mode", activeMode);
     if (activeEmpType !== "all") params.set("emp", activeEmpType);
     if (activeCompanyType !== "all") params.set("ctype", activeCompanyType);
     if (activeExp !== "all") params.set("exp", activeExp);
-    if (activeYears !== "all") params.set("years", activeYears);
+    if (activeYearSet.size) params.set("years", [...activeYearSet].join(","));
+    if (activeSkills.size) params.set("skill", [...activeSkills].join(","));
+    if (activeSalary !== "all") params.set("pay", activeSalary);
     if (roleQuery) params.set("role", roleQuery);
 
     const qs = params.toString();
@@ -916,18 +1053,22 @@
         "experienced",
         "both",
         "internship",
+        "parttime",
+        "contract",
+        "apprenticeship",
         "verified"
       ];
       if (typeParam && knownTypes.includes(typeParam)) activeFilter = typeParam;
       if (tagParam) activeTag = tagParam;
       if (parkParam && ["infopark", "technopark", "cyberpark"].includes(parkParam)) activePark = parkParam;
-      if (postedParam && ["today", "week", "month"].includes(postedParam)) activePosted = postedParam;
-      if (cityParam && CITY_PATTERNS[cityParam]) activeCity = cityParam;
+      if (postedParam && ["today", "3days", "week", "2weeks", "month"].includes(postedParam)) activePosted = postedParam;
+      readMultiParam(cityParam, (value) => Boolean(CITY_PATTERNS[value]), activeCities);
       const sectorParam = (params.get("sector") || "").trim().toLowerCase();
       const eduParam = (params.get("edu") || "").trim().toLowerCase();
       const expParam = (params.get("exp") || "").trim().toLowerCase();
-      if (["government", "psu", "apprenticeship", "it", "healthcare"].includes(sectorParam)) activeSector = sectorParam;
-      if (EDUCATION_PATTERNS[eduParam]) activeEducation = eduParam;
+      const sectorKeys = new Set(["government", "psu", "apprenticeship", "it", "healthcare", "finance", "sales", "bpo"]);
+      readMultiParam(sectorParam, (value) => sectorKeys.has(value), activeSectors);
+      if (eduParam === "graduate" || EDUCATION_PATTERNS[eduParam]) activeEducation = eduParam;
       const modeParam = (params.get("mode") || params.get("view") || "").trim().toLowerCase();
       const empParam = (params.get("emp") || "").trim().toLowerCase();
       const ctypeParam = (params.get("ctype") || "").trim().toLowerCase();
@@ -937,7 +1078,10 @@
       if (["mnc", "healthcare", "education", "government", "other"].includes(ctypeParam)) activeCompanyType = ctypeParam;
       if (["fresher", "experienced"].includes(expParam)) activeExp = expParam;
       const yearsParam = (params.get("years") || "").trim();
-      if (YEAR_BANDS[yearsParam]) activeYears = yearsParam;
+      readMultiParam(yearsParam, (value) => Boolean(YEAR_BANDS[value]), activeYearSet);
+      readMultiParam(params.get("skill") || "", (value) => Boolean(SKILL_PATTERNS[value]), activeSkills);
+      const payParam = (params.get("pay") || "").trim();
+      if (SALARY_BANDS[payParam]) activeSalary = payParam;
       roleQuery = (params.get("role") || "").trim().toLowerCase();
       if (sortParam) {
         sortMode = sortParam;
@@ -961,13 +1105,15 @@
       syncGroup(tagBar, "tag", activeTag);
       syncGroup(parkBar, "park", activePark);
       syncGroup(postedBar, "posted", activePosted);
-      syncGroup(cityBar, "city", activeCity);
-      syncGroup(sectorBar, "sector", activeSector);
+      syncMulti(cityBar, "city", activeCities);
+      syncMulti(sectorBar, "sector", activeSectors);
       syncGroup(educationBar, "education", activeEducation);
       syncGroup(workModeBar, "mode", activeMode);
       syncGroup(empTypeBar, "emptype", activeEmpType);
       syncGroup(companyTypeBar, "ctype", activeCompanyType);
-      syncGroup(yearsBar, "years", activeYears);
+      syncMulti(yearsBar, "years", activeYearSet);
+      syncMulti(skillBar, "skill", activeSkills);
+      syncGroup(salaryBar, "salary", activeSalary);
       syncViewTabs();
       syncQuickBar();
       widenScopeForCompanyIfNeeded();
@@ -1058,6 +1204,8 @@
         matchesCompanyType(job) &&
         matchesExp(job) &&
         matchesYears(job) &&
+        matchesSalary(job) &&
+        matchesSkill(job) &&
         matchesRole(job)
     );
 
@@ -1548,8 +1696,14 @@
       sortMode !== "newest" ||
       activePark !== "all" ||
       activePosted !== "all" ||
-      activeCity !== "all" ||
-      activeYears !== "all"
+      activeCities.size > 0 ||
+      activeSectors.size > 0 ||
+      activeYearSet.size > 0 ||
+      activeSkills.size > 0 ||
+      activeSalary !== "all" ||
+      activeEducation !== "all" ||
+      activeMode !== "all" ||
+      activeEmpType !== "all"
     );
   }
 
@@ -1613,13 +1767,15 @@
     syncChipGroup(tagBar, "tag", activeTag);
     syncChipGroup(parkBar, "park", activePark);
     syncChipGroup(postedBar, "posted", activePosted);
-    syncChipGroup(cityBar, "city", activeCity);
-    syncChipGroup(sectorBar, "sector", activeSector);
+    syncMulti(cityBar, "city", activeCities);
+    syncMulti(sectorBar, "sector", activeSectors);
     syncChipGroup(educationBar, "education", activeEducation);
     syncChipGroup(workModeBar, "mode", activeMode);
     syncChipGroup(empTypeBar, "emptype", activeEmpType);
     syncChipGroup(companyTypeBar, "ctype", activeCompanyType);
-    syncChipGroup(yearsBar, "years", activeYears);
+    syncMulti(yearsBar, "years", activeYearSet);
+    syncMulti(skillBar, "skill", activeSkills);
+    syncChipGroup(salaryBar, "salary", activeSalary);
     syncHeroParkButtons();
     syncViewTabs();
     syncQuickBar();
@@ -1773,15 +1929,17 @@
         Boolean(searchQuery),
         activePark !== "all",
         activePosted !== "all",
-        activeCity !== "all",
-        activeSector !== "all",
         activeEducation !== "all",
         activeMode !== "all",
         activeEmpType !== "all",
         activeCompanyType !== "all",
         activeExp !== "all",
-        activeYears !== "all",
-        Boolean(roleQuery)
+        activeSalary !== "all",
+        Boolean(roleQuery),
+        ...activeCities,
+        ...activeSectors,
+        ...activeYearSet,
+        ...activeSkills
       ].filter(Boolean).length;
       const filterCount = document.getElementById("jobs-filter-count");
       if (filterCount) filterCount.textContent = `${n} filter${n === 1 ? "" : "s"} applied`;
@@ -2104,14 +2262,16 @@
     sortMode = "newest";
     activePark = "all";
     activePosted = "all";
-    activeCity = "all";
-    activeSector = "all";
+    activeCities.clear();
+    activeSectors.clear();
     activeEducation = "all";
     activeMode = "all";
     activeEmpType = "all";
     activeCompanyType = "all";
     activeExp = "all";
-    activeYears = "all";
+    activeYearSet.clear();
+    activeSkills.clear();
+    activeSalary = "all";
     roleQuery = "";
     clearCompanyFilter();
 
@@ -2139,6 +2299,8 @@
     syncGroup(empTypeBar, "emptype", "all");
     syncGroup(companyTypeBar, "ctype", "all");
     syncGroup(yearsBar, "years", "all");
+    syncGroup(salaryBar, "salary", "all");
+    syncMulti(skillBar, "skill", activeSkills);
     syncViewTabs();
     syncHeroParkButtons();
     syncQuickBar();
@@ -2149,15 +2311,15 @@
   function renderActiveChips() {
     if (!activeChipsEl) return;
     const parkLabels = { infopark: "Infopark", technopark: "Technopark", cyberpark: "Cyberpark" };
-    const postedLabels = { today: "Today", week: "This week", month: "This month" };
-    const filterLabels = { masshiring: "Mass Hiring", referral: "Referral", walkin: "Walk-in", fresher: "Freshers", remote: "Remote", nonit: "Non IT", hospital: "Hospital", experienced: "Experienced", both: "Both", internship: "Internship", verified: "Verified" };
+    const postedLabels = { today: "Today", "3days": "Last 3 days", week: "This week", "2weeks": "Last 2 weeks", month: "This month" };
+    const filterLabels = { masshiring: "Mass Hiring", referral: "Referral", walkin: "Walk-in", fresher: "Freshers", remote: "Remote", nonit: "Non IT", hospital: "Hospital", experienced: "Experienced", both: "Both", internship: "Internship", parttime: "Part-time", contract: "Contract", apprenticeship: "Apprenticeship", verified: "Verified" };
     const chips = [];
     if (activePark !== "all") chips.push({ key: "park", label: `Park: ${parkLabels[activePark] || activePark}` });
     if (activePosted !== "all") chips.push({ key: "posted", label: `Posted: ${postedLabels[activePosted] || activePosted}` });
-    if (activeCity !== "all") chips.push({ key: "city", label: `City: ${CITY_LABELS[activeCity] || activeCity}` });
-    const sectorLabels = { government: "Government", psu: "PSU", apprenticeship: "Apprenticeship", it: "IT / Tech", healthcare: "Healthcare" };
-    const educationLabels = { plustwo: "Plus Two", iti: "ITI", diploma: "Diploma", degree: "Degree", pg: "Postgraduate" };
-    if (activeSector !== "all") chips.push({ key: "sector", label: `Sector: ${sectorLabels[activeSector]}` });
+    for (const city of activeCities) chips.push({ key: "city", value: city, label: `City: ${CITY_LABELS[city] || city}` });
+    const sectorLabels = { government: "Government", psu: "PSU", apprenticeship: "Apprenticeship", it: "IT / Tech", healthcare: "Healthcare", finance: "Finance", sales: "Sales", bpo: "BPO / KPO" };
+    const educationLabels = { sslc: "SSLC / 10th", plustwo: "Plus Two", iti: "ITI", diploma: "Diploma", degree: "Degree", graduate: "Any graduate", pg: "Postgraduate" };
+    for (const sector of activeSectors) chips.push({ key: "sector", value: sector, label: `Sector: ${sectorLabels[sector] || sector}` });
     if (activeEducation !== "all") chips.push({ key: "education", label: `Education: ${educationLabels[activeEducation]}` });
     const modeLabels = { remote: "Remote / WFH", hybrid: "Hybrid", onsite: "On-site" };
     const empLabels = { fulltime: "Full-time", parttime: "Part-time", contract: "Contract", internship: "Internship", apprenticeship: "Apprenticeship" };
@@ -2166,7 +2328,9 @@
     if (activeEmpType !== "all") chips.push({ key: "emptype", label: `Type: ${empLabels[activeEmpType]}` });
     if (activeCompanyType !== "all") chips.push({ key: "ctype", label: `Company: ${ctypeLabels[activeCompanyType]}` });
     if (activeExp !== "all") chips.push({ key: "exp", label: activeExp === "fresher" ? "Open to freshers" : "Experienced" });
-    if (activeYears !== "all") chips.push({ key: "years", label: `Experience: ${YEAR_LABELS[activeYears]}` });
+    for (const band of activeYearSet) chips.push({ key: "years", value: band, label: `Experience: ${YEAR_LABELS[band] || band}` });
+    for (const skill of activeSkills) chips.push({ key: "skill", value: skill, label: `Skill: ${SKILL_LABELS[skill] || skill}` });
+    if (activeSalary !== "all") chips.push({ key: "salary", label: `Salary: ${SALARY_LABELS[activeSalary] || activeSalary}` });
     if (roleQuery) chips.push({ key: "role", label: `Role: ${roleQuery}` });
     if (activeFilter !== "all") chips.push({ key: "filter", label: filterLabels[activeFilter] || activeFilter });
     if (activeTag !== "all") chips.push({ key: "tag", label: `Category: ${activeTag}` });
@@ -2178,7 +2342,7 @@
     if (!chips.length) { activeChipsEl.hidden = true; activeChipsEl.innerHTML = ""; return; }
     activeChipsEl.hidden = false;
     activeChipsEl.innerHTML = chips.map(chip =>
-      `<button type="button" class="ej-active-chip" data-chip-key="${escapeAttr(chip.key)}" role="listitem">${escapeHtml(chip.label)} <span aria-hidden="true">&times;</span></button>`
+      `<button type="button" class="ej-active-chip" data-chip-key="${escapeAttr(chip.key)}"${chip.value ? ` data-chip-value="${escapeAttr(chip.value)}"` : ""} role="listitem">${escapeHtml(chip.label)} <span aria-hidden="true">&times;</span></button>`
     ).join("") + `<button type="button" class="ej-active-chip ej-active-chip--clear-all">Clear all</button>`;
 
     const syncSidebar = (bar, attr, value) => {
@@ -2192,29 +2356,76 @@
     const clearActions = {
       park: () => { activePark = "all"; syncSidebar(parkBar, "park", "all"); },
       posted: () => { activePosted = "all"; syncSidebar(postedBar, "posted", "all"); },
-      city: () => { activeCity = "all"; syncSidebar(cityBar, "city", "all"); },
-      sector: () => { activeSector = "all"; syncSidebar(sectorBar, "sector", "all"); },
+      city: () => { activeCities.clear(); syncMulti(cityBar, "city", activeCities); },
+      sector: () => { activeSectors.clear(); syncMulti(sectorBar, "sector", activeSectors); },
+      skill: () => { activeSkills.clear(); syncMulti(skillBar, "skill", activeSkills); },
+      salary: () => { activeSalary = "all"; syncSidebar(salaryBar, "salary", "all"); },
       education: () => { activeEducation = "all"; syncSidebar(educationBar, "education", "all"); },
       mode: () => { activeMode = "all"; syncSidebar(workModeBar, "mode", "all"); syncViewTabs(); },
       emptype: () => { activeEmpType = "all"; syncSidebar(empTypeBar, "emptype", "all"); syncViewTabs(); },
       ctype: () => { activeCompanyType = "all"; syncSidebar(companyTypeBar, "ctype", "all"); },
       exp: () => { activeExp = "all"; syncQuickBar(); },
-      years: () => { activeYears = "all"; syncSidebar(yearsBar, "years", "all"); },
+      years: () => { activeYearSet.clear(); syncMulti(yearsBar, "years", activeYearSet); },
       role: () => { roleQuery = ""; syncQuickBar(); },
       filter: () => { activeFilter = "all"; syncFilterChip("all"); },
       tag: () => { activeTag = "all"; syncSidebar(tagBar, "tag", "all"); },
       location: () => { activeLocation = defaultLocation; if (locationSelect) locationSelect.value = defaultLocation; },
       status: () => { activeStatus = "open"; syncSidebar(statusBar, "status", "open"); }
     };
+    const multiSets = { city: activeCities, years: activeYearSet, sector: activeSectors, skill: activeSkills };
+    const multiBars = { city: [cityBar, "city"], years: [yearsBar, "years"], sector: [sectorBar, "sector"], skill: [skillBar, "skill"] };
     activeChipsEl.querySelectorAll("[data-chip-key]").forEach(btn => {
       const key = btn.dataset.chipKey;
-      if (clearActions[key]) btn.addEventListener("click", () => { clearActions[key](); resetVisibleAndRender(); });
+      const value = btn.dataset.chipValue || "";
+      btn.addEventListener("click", () => {
+        if (value && multiSets[key]) {
+          multiSets[key].delete(value);
+          syncMulti(multiBars[key][0], multiBars[key][1], multiSets[key]);
+        } else if (clearActions[key]) {
+          clearActions[key]();
+        }
+        resetVisibleAndRender();
+      });
     });
     const clearAllChip = activeChipsEl.querySelector(".ej-active-chip--clear-all");
     if (clearAllChip) clearAllChip.addEventListener("click", clearAllFilters);
   }
 
   /* ---------- events ---------- */
+
+  function syncMulti(bar, attr, set) {
+    if (!bar) return;
+    bar.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+      const value = btn.dataset[attr];
+      const on = value === "all" ? set.size === 0 : set.has(value);
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function readMultiParam(raw, allowed, set) {
+    set.clear();
+    String(raw || "")
+      .split(",")
+      .map((part) => part.trim().toLowerCase())
+      .forEach((value) => {
+        if (value && value !== "all" && allowed(value)) set.add(value);
+      });
+  }
+
+  function bindMulti(bar, attr, set) {
+    if (!bar) return;
+    bar.addEventListener("click", (event) => {
+      const button = event.target.closest(`[data-${attr}]`);
+      if (!button || button.hidden || button.disabled) return;
+      const value = button.dataset[attr];
+      if (value === "all") set.clear();
+      else if (set.has(value)) set.delete(value);
+      else set.add(value);
+      syncMulti(bar, attr, set);
+      resetVisibleAndRender();
+    });
+  }
 
   function bindChipGroup(bar, attr, onChange) {
     if (!bar) return;
@@ -2268,13 +2479,15 @@
 
   bindChipGroup(parkBar, "park", (value) => { activePark = value; syncHeroParkButtons(); });
   bindChipGroup(postedBar, "posted", (value) => (activePosted = value));
-  bindChipGroup(cityBar, "city", (value) => (activeCity = value));
-  bindChipGroup(sectorBar, "sector", (value) => (activeSector = value));
+  bindMulti(cityBar, "city", activeCities);
+  bindMulti(sectorBar, "sector", activeSectors);
   bindChipGroup(educationBar, "education", (value) => (activeEducation = value));
   bindChipGroup(workModeBar, "mode", (value) => { activeMode = value; syncViewTabs(); });
   bindChipGroup(empTypeBar, "emptype", (value) => { activeEmpType = value; syncViewTabs(); });
   bindChipGroup(companyTypeBar, "ctype", (value) => (activeCompanyType = value));
-  bindChipGroup(yearsBar, "years", (value) => (activeYears = value));
+  bindMulti(yearsBar, "years", activeYearSet);
+  bindMulti(skillBar, "skill", activeSkills);
+  bindChipGroup(salaryBar, "salary", (value) => (activeSalary = value));
 
   /* "All jobs" / "Work from home" tabs: a shortcut for the Remote / WFH work-mode filter. */
   /* Tabs: All jobs · Work from home (work mode = remote) · Internships (employment type = internship).

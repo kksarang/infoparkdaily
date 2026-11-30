@@ -688,6 +688,8 @@ body.jobs-marketplace.dark .ej-hire-panel-stats strong {
 .ej-filters {
   position: sticky;
   top: 5.4rem;
+  max-height: calc(100vh - 6.2rem);
+  overflow: auto;
   padding: 1.05rem 1rem 1.15rem;
   border-radius: var(--ej-radius);
   border: 1px solid var(--ej-line);
