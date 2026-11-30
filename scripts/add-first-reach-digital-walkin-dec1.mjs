@@ -10,7 +10,8 @@ import { dirname, join } from "node:path";
 const FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "data", "jobs-data.js");
 const NOTE = "Job details can change after publishing. Always verify the opening on the employer's official channel before applying. InfoparkDaily is not a recruiter and never collects money for jobs. Never pay anyone for an application or interview.";
 const NOTES = "Added 30 Nov 2026 from First Reach Digital's hiring poster. Walk-in on 1 Dec 2026, 11:00 AM–5:00 PM, at their Kalamassery office. The poster says freshers and experienced candidates can apply, and that internship opportunities are also available. It does not name the internship roles or a salary. Verify with the employer before attending.";
-const HOW = "Walk in on Monday, 1 December 2026, 11:00 AM – 5:00 PM at First Reach Digital Pvt. Ltd., Kalamassery, Kochi. Or call +91 99466 18222 or email hr@firstreachdigital.com.";
+const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfvprC7tuSzKA1FujlMSEx6IF0ZEnvai0lPoC2KrJWumBuQCw/viewform";
+const HOW = "Register on First Reach Digital's Google Form (Job Application & Walk-in Interview Registration – 2026): " + FORM + " . Walk in on Monday, 1 December 2026, 11:00 AM – 5:00 PM at First Reach Digital Pvt. Ltd., Kalamassery, Kochi. Or call +91 99466 18222 or email hr@firstreachdigital.com.";
 
 const job = (o) => ({
   logo: "", experienceRange: "Freshers and experienced", employmentType: "Full-time",
@@ -33,7 +34,7 @@ const job = (o) => ({
 const role = (id, title, tags, work) => job({
   id, roles: [title], tags: ["Walk-in", "Freshers", ...tags],
   companyBlurb: `First Reach Digital · ${title} · Kalamassery · freshers and experienced · walk-in 1 Dec 2026, 11 AM–5 PM`,
-  applyLink: `mailto:hr@firstreachdigital.com?subject=${encodeURIComponent(title)}`,
+  applyLink: FORM,
   workDetails: work,
   description: `${title} at First Reach Digital, Kalamassery. Freshers and experienced candidates. Walk-in 1 Dec 2026, 11:00 AM–5:00 PM.`,
 });
