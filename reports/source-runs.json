@@ -3,178 +3,174 @@
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "technopark": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "cyberpark": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "ul-cyberpark": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "kmrl": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "accenture": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "wipro": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "conduent": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "exl": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "ey": {
-  "ok": false,
-  "http": null,
-  "result": "unreachable",
-  "error": "<urlopen error timed out>",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-28T09:11:05Z"
+  "ok": true,
+  "http": 200,
+  "result": "reachable",
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "hpe": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "advenxa": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "tcs": {
   "ok": false,
   "http": 403,
   "result": "blocked",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": null
  },
  "cognizant": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "whatsapp-posters": {
   "result": "not-probed",
-  "checked": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z"
  },
  "kerala-psc": {
   "ok": false,
   "http": 403,
   "result": "blocked",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": null
  },
  "kerala-employment": {
   "ok": false,
   "http": 403,
   "result": "blocked",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": null
  },
  "cochin-shipyard": {
-  "ok": false,
-  "http": null,
-  "result": "unreachable",
-  "error": "<urlopen error timed out>",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-28T09:11:05Z"
+  "ok": true,
+  "http": 200,
+  "result": "reachable",
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "nats": {
   "ok": false,
   "http": null,
   "result": "unreachable",
   "error": "<urlopen error timed out>",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": "2026-10-29T18:59:14Z"
  },
  "naps": {
   "ok": false,
   "http": 403,
   "result": "blocked",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": "2026-10-29T18:59:14Z"
  },
  "upsc": {
   "ok": false,
-  "http": null,
-  "result": "unreachable",
-  "error": "<urlopen error timed out>",
-  "checked": "2026-11-29T09:06:00Z",
+  "http": 403,
+  "result": "blocked",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": "2026-11-20T08:53:13Z"
  },
  "ssc": {
-  "ok": false,
-  "http": null,
-  "result": "unreachable",
-  "error": "<urlopen error timed out>",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-28T09:11:05Z"
+  "ok": true,
+  "http": 200,
+  "result": "reachable",
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "india-post": {
   "ok": false,
   "http": null,
   "result": "unreachable",
   "error": "<urlopen error _ssl.c:994: The handshake operation timed out>",
-  "checked": "2026-11-29T09:06:00Z",
+  "checked": "2026-11-30T10:16:15Z",
   "last_success": "2026-11-28T09:11:05Z"
  },
  "sbi": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  },
  "ibps": {
   "ok": true,
   "http": 200,
   "result": "reachable",
-  "checked": "2026-11-29T09:06:00Z",
-  "last_success": "2026-11-29T09:06:00Z"
+  "checked": "2026-11-30T10:16:15Z",
+  "last_success": "2026-11-30T10:16:15Z"
  }
 }
