@@ -632,16 +632,29 @@
   }
 
   /* ---------- experience in years ----------
-     Read from the listing's stated range ("2–5 years", "3+ years", "0-1 year", "Fresher").
-     A closed range matches a band when they overlap. "2+ years" matches the bands that
-     contain that minimum, not every higher band. Jobs that state no years only match "Any". */
+     Bands are 0, 1+, 2+, 3+, and 5+. A job sits in the band of its stated minimum:
+     under 1 year is 0, 1 is 1+, 2 is 2+, 3–4 is 3+, and 5 or more is 5+.
+     Jobs that state no years only match "Any". */
   const YEAR_BANDS = {
-    "0-1": [0, 1], "0-2": [0, 2], "1-2": [1, 2], "2-3": [2, 3], "2-5": [2, 5], "3-5": [3, 5],
-    "5-8": [5, 8], "5-10": [5, 10], "8-12": [8, 12], "10+": [10, 99], "12+": [12, 99]
+    "0": [0, 1],
+    "1+": [1, 2],
+    "2+": [2, 3],
+    "3+": [3, 5],
+    "5+": [5, 100]
   };
   const YEAR_LABELS = {
-    "0-1": "Fresher / 0–1 yr", "0-2": "0–2 yrs", "1-2": "1–2 yrs", "2-3": "2–3 yrs", "2-5": "2–5 yrs",
-    "3-5": "3–5 yrs", "5-8": "5–8 yrs", "5-10": "5–10 yrs", "8-12": "8–12 yrs", "10+": "10+ yrs", "12+": "12+ yrs"
+    "0": "0",
+    "1+": "1+",
+    "2+": "2+",
+    "3+": "3+",
+    "5+": "5+"
+  };
+  const YEAR_ALIASES = {
+    "0-1": "0", "0-2": "0",
+    "1-2": "1+",
+    "2-3": "2+", "2-5": "2+",
+    "3-5": "3+",
+    "5-8": "5+", "5-10": "5+", "8-12": "5+", "10+": "5+", "12+": "5+"
   };
   const jobYears = memo((job) => {
     const text = String(job.experienceRange || job.experienceYears || "").toLowerCase().replace(/[–—]/g, "-");
@@ -670,7 +683,8 @@
     if (!range) return true;
     const years = jobYears(job);
     if (!years) return false;
-    return years[0] <= range[1] && years[1] >= range[0];
+    const floor = years[0];
+    return floor >= range[0] && floor < range[1];
   }
 
   function matchesYears(job) {
@@ -1130,7 +1144,11 @@
       if (["mnc", "healthcare", "education", "government", "other"].includes(ctypeParam)) activeCompanyType = ctypeParam;
       if (["fresher", "experienced"].includes(expParam)) activeExp = expParam;
       const yearsParam = (params.get("years") || "").trim();
-      readMultiParam(yearsParam, (value) => Boolean(YEAR_BANDS[value]), activeYearSet);
+      activeYearSet.clear();
+      yearsParam.split(",").map((part) => part.trim().toLowerCase()).forEach((value) => {
+        const band = YEAR_BANDS[value] ? value : YEAR_ALIASES[value];
+        if (band) activeYearSet.add(band);
+      });
       readMultiParam(params.get("skill") || "", (value) => Boolean(SKILL_PATTERNS[value]), activeSkills);
       const payParam = (params.get("pay") || "").trim();
       if (SALARY_BANDS[payParam]) activeSalary = payParam;
