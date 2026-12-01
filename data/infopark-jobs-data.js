@@ -1,9 +1,52 @@
 /**
  * InfoparkDaily — Verified Infopark Kochi Jobs (curated)
- * Checked against official portal on 2026-12-01.
+ * Checked against official portal on 2026-11-30.
  * Upcoming-only sync from https://infopark.in/companies-job (deadlines on/after today).
  */
 var INFOPARK_VERIFIED_JOBS = [
+  {
+    id: "ipv-techware-lab-pvt-ltd-telecaller-female-27115",
+    company: "Techware Lab Pvt.Ltd.",
+    logo: "",
+    companyBlurb: "Techware Lab Pvt.Ltd. · Telecaller (Female) · Kochi · hybrid · 2+ years · closes 2026-12-31",
+    location: "Kochi, Kerala",
+    roles: ["Telecaller (Female)"],
+    experience: "experienced",
+    experienceRange: "2+ years",
+    employmentType: "Full-time",
+    applyLink: "https://infopark.in/company-jobs/details/268/27115",
+    applyDeadline: "2026-12-31",
+    postedDate: "2026-12-01",
+    source: "Infopark",
+    verified: true,
+    infoparkVerified: true,
+    verificationNote: "Job details can change after publishing. Always verify the opening on the employer's official channel before applying. InfoparkDaily is not a recruiter and never collects money for jobs. Never pay anyone for an application or interview.",
+    tags: ["Infopark", "Kochi", "Sales"],
+    isWalkIn: false,
+    walkInDate: "",
+    email: "resumestechwarelab@jobwyz.com",
+    phone: "+91 95677 87002",
+    website: "",
+    address: "Kochi, Kerala",
+    industry: "IT services",
+    companyDetails: "Techware Lab Pvt Ltd delivers IT services and its own AI-powered products. Listed on the official Infopark jobs portal.",
+    workDetails: "Telecaller, full-time, immediate joiner. Kochi, hybrid. Minimum 2 years in telecalling or telesales. The role makes outbound calls, introduces Techware Lab services and AI products, qualifies leads, and schedules demos.",
+    workStatus: "Full-time",
+    workMode: "Hybrid",
+    experienceYears: "2+ years",
+    skills: ["Telecalling", "MS Excel", "CRM"],
+    requirements: ["Any bachelor's degree", "Minimum 2 years as a telecaller, telesales executive, or a similar role, preferably in IT, software, or services", "Good verbal communication in English", "Persuasion, negotiation, and objection handling", "Basic computer skills in MS Excel and email, and comfort using a CRM", "Immediate joiner"],
+    responsibilities: ["Make outbound calls and generate leads", "Introduce Techware Lab services and AI products", "Understand customer requirements and recommend solutions", "Handle inbound enquiries", "Schedule product demos and meetings for the sales team", "Record call details, lead status, and feedback in the CRM", "Meet daily, weekly, and monthly call and lead-conversion targets"],
+    benefits: [],
+    howToApply: "Email your updated resume to resumestechwarelab@jobwyz.com. Call or WhatsApp +91 95677 87002. Official Infopark listing: https://infopark.in/company-jobs/details/268/27115",
+    hiringNotes: "Checked on infopark.in on 1 Dec 2026 · job 27115 · Posted 1 Dec 2026 · Apply by 31 Dec 2026. Kochi, hybrid. Full-time. Immediate joiner. Minimum 2 years in telecalling or telesales. The listing title is Telecaller (Female).",
+    description: "Techware Lab is hiring a telecaller in Kochi, hybrid, with a minimum of 2 years in telecalling or telesales.",
+    startingDate: "",
+    alertBucket: "upcoming",
+    officialLinks: {"infoparkJob": "https://infopark.in/company-jobs/details/268/27115"},
+    salaryRange: "",
+    qualification: "Any bachelor's degree",
+  },
   {
     id: "ipv-cascade-revenue-management-pvt-ltd-junior-medical-coder-medical-coder-lab-pathology-coding-27114",
     company: "Cascade Revenue Management Pvt. Ltd",
