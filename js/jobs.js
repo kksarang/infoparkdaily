@@ -536,6 +536,9 @@
     if (activeFilter === "parttime") return jobEmpType(job) === "parttime";
     if (activeFilter === "contract") return jobEmpType(job) === "contract";
     if (activeFilter === "apprenticeship") return jobEmpType(job) === "apprenticeship";
+    if (activeFilter === "fresher") return openToFreshers(job);
+    if (activeFilter === "experienced") return openToExperienced(job);
+    if (activeFilter === "both") return openToFreshers(job) && openToExperienced(job);
     return job.experience === activeFilter;
   }
 
@@ -614,17 +617,24 @@
   function openToFreshers(job) {
     const code = String(job.experience || "").toLowerCase();
     const range = String(job.experienceRange || job.experienceYears || "").toLowerCase();
-    return code === "fresher" || code === "both" || /\bfresher|\bintern/.test(range);
+    if (code === "fresher" || /\bfresher/.test(range)) return true;
+    const years = jobYears(job);
+    // "Both" with no number of years is not a fresher opening.
+    return Boolean(years && years[0] < 1);
   }
 
   function openToExperienced(job) {
     const code = String(job.experience || "").toLowerCase();
-    return code === "experienced" || code === "both";
+    if (code === "experienced") return true;
+    const years = jobYears(job);
+    if (!years) return false;
+    return years[0] >= 1 || years[1] > 1;
   }
 
   /* ---------- experience in years ----------
      Read from the listing's stated range ("2–5 years", "3+ years", "0-1 year", "Fresher").
-     A job matches a band when its range overlaps the band; jobs that state no years only match "Any". */
+     A closed range matches a band when they overlap. "2+ years" matches the bands that
+     contain that minimum, not every higher band. Jobs that state no years only match "Any". */
   const YEAR_BANDS = {
     "0-1": [0, 1], "0-2": [0, 2], "1-2": [1, 2], "2-3": [2, 3], "2-5": [2, 5], "3-5": [3, 5],
     "5-8": [5, 8], "5-10": [5, 10], "8-12": [8, 12], "10+": [10, 99], "12+": [12, 99]
@@ -636,19 +646,22 @@
   const jobYears = memo((job) => {
     const text = String(job.experienceRange || job.experienceYears || "").toLowerCase().replace(/[–—]/g, "-");
     const code = String(job.experience || "").toLowerCase();
-    if (!/\d/.test(text) && /fresher|no experience|entry[\s-]?level|trainee|\bintern/.test(text)) return [0, 1];
+    if (!/\d/.test(text)) {
+      if (code === "fresher" || /fresher|no experience|entry[\s-]?level|trainee|\bintern/.test(text)) return [0, 1];
+      return null;
+    }
     const months = /month/.test(text) && !/year|yr/.test(text);
     const nums = (text.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((n) => n <= 50);
     const scale = (n) => (months ? n / 12 : n);
     if (nums.length >= 2) return [scale(Math.min(nums[0], nums[1])), scale(Math.max(nums[0], nums[1]))];
     if (nums.length === 1) {
       const n = scale(nums[0]);
-      if (/\+|above|more than|minimum|min\.?\s|at least|over|onwards/.test(text)) return [n, 60];
+      // A minimum ("2+ years") is that level, not a range that runs up to 60.
+      if (/\+|above|more than|minimum|min\.?\s|at least|over|onwards/.test(text)) return [n, n];
       if (/up ?to|under|below|less than|max/.test(text)) return [0, n];
       return [n, n];
     }
     if (code === "fresher") return [0, 1];
-    if (code === "both") return [0, 60];
     return null;
   });
 
@@ -705,9 +718,47 @@
     return (job.tags || []).some((tag) => String(tag).toLowerCase() === activeTag);
   }
 
+  const LOCATION_REGIONS = [
+    "Infopark, Kochi", "Technopark, Trivandrum", "Infopark, Thrissur", "Cyberpark, Calicut",
+    "Kochi", "Trivandrum", "Calicut", "Thrissur", "Palakkad", "Malappuram", "Angamaly", "Alappuzha",
+    "Bangalore", "Other India", "Other Kerala", "Outside India", "Pan India"
+  ];
+
+  function regionsForJob(job) {
+    const hit = new Set([jobRegion(job)]);
+    LOCATION_REGIONS.forEach((region) => {
+      if (jobMatchesRegion(job, region)) hit.add(region);
+    });
+    hit.delete("");
+    return hit;
+  }
+
+  function jobMatchesRegion(job, region) {
+    if (!region || region === "all") return true;
+    if (jobRegion(job) === region) return true;
+    const loc = String(job.location || "").toLowerCase();
+    if (region === "Infopark, Kochi") return loc.includes("infopark") && !/thrissur|koratty/.test(loc);
+    if (region === "Infopark, Thrissur") return loc.includes("infopark") && /thrissur|koratty/.test(loc);
+    if (region === "Technopark, Trivandrum") return loc.includes("technopark");
+    if (region === "Cyberpark, Calicut") return loc.includes("cyberpark");
+    if (region === "Kochi") return /kochi|cochin|ernakulam|kakkanad|edappally|padivattom/.test(loc) || (loc.includes("infopark") && !/thrissur|koratty/.test(loc));
+    if (region === "Trivandrum") return /trivandrum|thiruvananthapuram|technopark/.test(loc);
+    if (region === "Calicut") return /calicut|kozhikode|cyberpark/.test(loc);
+    if (region === "Thrissur") return /thrissur|koratty/.test(loc);
+    if (region === "Palakkad") return /palakkad|palghat/.test(loc);
+    if (region === "Malappuram") return /malappuram|kottakkal|nilambur|ponnani/.test(loc);
+    if (region === "Angamaly") return loc.includes("angamaly");
+    if (region === "Alappuzha") return loc.includes("alappuzha");
+    if (region === "Bangalore") return /bangalore|bengaluru/.test(loc);
+    if (region === "Other India") return /\b(hyderabad|chennai|pune|mumbai|powai|gurugram|gurgaon|noida|delhi|mohali|kolkata|ahmedabad|coimbatore|mysore|mysuru)\b/.test(loc);
+    if (region === "Outside India") return /\b(dubai|united arab|oman|united kingdom|\buk\b|derby|douglas|ibri)\b/.test(loc);
+    if (region === "Pan India") return loc.includes("pan india") || loc.includes("pan-india");
+    return loc.includes(String(region).toLowerCase());
+  }
+
   function matchesLocation(job) {
     if (activeLocation === "all") return true;
-    return jobRegion(job) === activeLocation;
+    return jobMatchesRegion(job, activeLocation);
   }
 
   function matchesPark(job) {
@@ -829,10 +880,11 @@
     if ((/\$|\busd\b|\beur\b|\bgbp\b/.test(lower)) && !/₹|inr|\blpa\b|lakhs?|lacs?/.test(lower)) return null;
     const nums = (text.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((n) => n > 0 && n < 100000000);
     if (!nums.length) return null;
-    const monthly = /per month|\/\s*month|\bp\.?\s?m\b|monthly/.test(lower) && !/\blpa\b|lakhs?|lacs?|per annum|per year|annum|yearly|\/\s*year/.test(lower);
+    const annualWords = /\blpa\b|lakhs?|lacs?|per annum|per year|annum|yearly|\/\s*year/.test(lower);
     const toLpa = (n) => {
-      if (monthly) return n >= 1000 ? (n * 12) / 100000 : n;
       if (n >= 100000) return n / 100000;
+      // 28,000 or 45,000 with no "LPA" is a monthly rupee salary, not 45000 LPA.
+      if (!annualWords && n >= 1000 && n < 100000) return (n * 12) / 100000;
       return n;
     };
     const vals = nums.map(toLpa).filter((n) => n > 0 && n <= 200);
@@ -2000,9 +2052,7 @@
     const scoped = parkJobs(JOBS);
     const active = scoped.filter((job) => deadlineStatus(job) !== "expired");
     const roleCount = active.reduce((sum, job) => sum + (job.roles || []).length, 0);
-    const fresherFriendly = active.filter(
-      (job) => job.experience === "fresher" || job.experience === "both"
-    ).length;
+    const fresherFriendly = active.filter((job) => openToFreshers(job)).length;
     const closingWeek = scoped.filter((job) => deadlineStatus(job) === "closing").length;
 
     if (statCompanies) statCompanies.textContent = String(active.length);
@@ -2097,8 +2147,7 @@
     const counts = new Map();
     JOBS.forEach((job) => {
       if (deadlineStatus(job) === "expired") return;
-      const region = jobRegion(job);
-      counts.set(region, (counts.get(region) || 0) + 1);
+      regionsForJob(job).forEach((region) => counts.set(region, (counts.get(region) || 0) + 1));
     });
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     root.innerHTML = top
@@ -2125,8 +2174,7 @@
     if (!locationSelect) return;
     const counts = new Map();
     JOBS.forEach((job) => {
-      const region = jobRegion(job);
-      counts.set(region, (counts.get(region) || 0) + 1);
+      regionsForJob(job).forEach((region) => counts.set(region, (counts.get(region) || 0) + 1));
     });
     const preferred = [
       "Infopark, Kochi",
