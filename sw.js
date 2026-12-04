@@ -48,7 +48,7 @@ const PRELOAD_ASSETS = [
   "./css/contact-premium.css?v=20260911i",
   "./css/ats-checker.css?v=20261102tools",
   "./css/resume-builder.css?v=20260911i",
-  "./css/job-detail-premium.css?v=20261118alert",
+  "./css/job-detail-premium.css?v=20261205space",
   "./css/company-premium.css?v=20260905a",
   "./assets/media/cpe-opscloud.png?v=20260902b",
   "./assets/media/onam-bg-light.svg",

@@ -1600,3 +1600,8 @@ html.theme-dark .jd-alert-prompt {
 body.jd-alert-open .jobs-sticky-cta {
   display: none !important;
 }
+
+/* Breathing room between the job layout and the share card */
+.job-detail-page .job-share-panel {
+  margin-top: 1.25rem;
+}
