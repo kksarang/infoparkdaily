@@ -1243,66 +1243,12 @@
   function heroWalkInDetails(job) {
     const dates = walkInDateText(job);
     const time = job.walkinTime || "";
-    const venue = job.walkinLocation || job.address || "";
-    const phones = String(job.phone || "")
-      .split(/[,/]/)
-      .map((p) => usablePhone(p.trim()))
-      .filter(Boolean);
-    const email = job.email || "";
     const label = `Walk-in drive · ${dates || "Check date below"}${time ? ` · ${time}` : ""}`;
-    const mapHref = venue
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}`
-      : "";
-    const line = (icon, title, body) =>
-      `<li><span aria-hidden="true">${icon}</span><span><strong>${title}:</strong> ${body}</span></li>`;
     return `
-      <details class="job-hero-walkin">
-        <summary class="job-hero-walkin-callout">
-          <span>${escapeHtml(label)}</span>
-          <span class="job-hero-walkin-more" aria-hidden="true"></span>
-        </summary>
-        <div class="job-hero-walkin-panel">
-          <ul class="job-walkin-lines">
-            ${line("📅", "Dates", escapeHtml(dates || "Confirm on company notice"))}
-            ${time ? line("⏰", "Time", escapeHtml(time)) : ""}
-            ${
-              venue
-                ? line(
-                    "📍",
-                    "Venue",
-                    `${escapeHtml(venue)} · <a href="${escapeAttr(
-                      mapHref
-                    )}" target="_blank" rel="noopener noreferrer">Open in Maps</a>`
-                  )
-                : ""
-            }
-            ${
-              phones.length
-                ? line(
-                    "📞",
-                    "Contact",
-                    phones
-                      .map(
-                        (p) =>
-                          `<a href="tel:${escapeAttr(p.replace(/[^\d+]/g, ""))}">${escapeHtml(p)}</a>`
-                      )
-                      .join(", ")
-                  )
-                : ""
-            }
-            ${
-              email
-                ? line(
-                    "✉️",
-                    "Email",
-                    `<a href="mailto:${escapeAttr(email)}">${escapeHtml(email)}</a>`
-                  )
-                : ""
-            }
-          </ul>
-          <p class="job-walkin-note">Carry your updated resume. Check the timings with the company before you travel.</p>
-        </div>
-      </details>
+      <a class="job-hero-walkin job-hero-walkin-callout" href="/walkin/?id=${escapeAttr(encodeURIComponent(job.id))}">
+        <span>${escapeHtml(label)}</span>
+        <span class="job-hero-walkin-more">View walk-in details →</span>
+      </a>
     `;
   }
 

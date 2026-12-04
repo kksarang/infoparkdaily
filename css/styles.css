@@ -5595,31 +5595,22 @@ body.light .job-map-open {
   overflow-wrap: anywhere;
 }
 
-.job-hero-walkin {
-  margin: 0.35rem 0 0.55rem;
-  max-width: 100%;
-}
-
-.job-hero-walkin > .job-hero-walkin-callout {
-  margin: 0;
+.job-hero-walkin.job-hero-walkin-callout {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.35rem 0.75rem;
+  text-decoration: none;
   cursor: pointer;
-  list-style: none;
 }
 
-.job-hero-walkin > .job-hero-walkin-callout::-webkit-details-marker {
-  display: none;
+.job-hero-walkin.job-hero-walkin-callout:hover {
+  border-color: rgba(180, 83, 9, 0.55);
+  background: rgba(255, 193, 7, 0.2);
 }
 
-.job-hero-walkin > .job-hero-walkin-callout:hover {
-  border-color: rgba(180, 83, 9, 0.5);
-}
-
-.job-hero-walkin > .job-hero-walkin-callout:focus-visible {
+.job-hero-walkin.job-hero-walkin-callout:focus-visible {
   outline: 2px solid #b45309;
   outline-offset: 2px;
 }
@@ -5629,38 +5620,6 @@ body.light .job-map-open {
   font-weight: 700;
   color: #b45309;
   white-space: nowrap;
-}
-
-.job-hero-walkin-more::after {
-  content: "View details ▾";
-}
-
-.job-hero-walkin[open] .job-hero-walkin-more::after {
-  content: "Hide details ▴";
-}
-
-.job-hero-walkin[open] > .job-hero-walkin-callout {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.job-hero-walkin-panel {
-  padding: 0.7rem 0.85rem 0.8rem;
-  border: 1px solid rgba(180, 83, 9, 0.28);
-  border-top: 0;
-  border-radius: 0 0 12px 12px;
-  background: rgba(255, 193, 7, 0.06);
-  font-size: 0.93rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.job-hero-walkin-panel .job-walkin-lines {
-  margin: 0;
-}
-
-.job-hero-walkin-panel .job-walkin-note {
-  margin: 0.55rem 0 0;
 }
 
 .job-hero-referral-callout {

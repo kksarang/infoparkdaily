@@ -1,0 +1,315 @@
+/* Walk-in drive page (/walkin/?id=…). Colour tokens come from .job-detail-page in job-detail-premium.css. */
+.walkin-page #walkin-root {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.walkin-back {
+  justify-self: start;
+  color: var(--jd-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.walkin-back:hover {
+  color: var(--jd-blue);
+}
+
+.walkin-hero,
+.walkin-card,
+.walkin-fact {
+  background: var(--jd-card);
+  border: 1px solid var(--jd-line);
+  border-radius: var(--jd-radius);
+  box-shadow: var(--jd-shadow);
+  color: var(--jd-ink);
+}
+
+.walkin-hero {
+  padding: 1.6rem 1.6rem 1.4rem;
+  border-color: rgba(180, 83, 9, 0.35);
+  background:
+    linear-gradient(135deg, rgba(255, 193, 7, 0.14), rgba(255, 193, 7, 0.02) 60%),
+    var(--jd-card);
+}
+
+.walkin-kicker {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #b45309;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.walkin-hero h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+  line-height: 1.15;
+  color: var(--jd-ink);
+}
+
+.walkin-sub {
+  margin: 0.5rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--jd-ink);
+}
+
+.walkin-status {
+  display: inline-block;
+  margin: 0.8rem 0 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.walkin-status--soon {
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--jd-blue);
+}
+
+.walkin-status--live {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+
+.walkin-status--ended {
+  background: rgba(100, 116, 139, 0.16);
+  color: var(--jd-muted);
+}
+
+html.theme-dark .walkin-status--live {
+  color: #4ade80;
+}
+
+.walkin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.walkin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.8rem;
+}
+
+.walkin-fact {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+}
+
+.walkin-fact-icon {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.walkin-fact-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jd-muted);
+}
+
+.walkin-fact-value {
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.walkin-fact-value a,
+.walkin-card p a {
+  color: var(--jd-blue);
+}
+
+.walkin-card {
+  padding: 1.3rem 1.4rem;
+}
+
+.walkin-card h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+  color: var(--jd-ink);
+}
+
+.walkin-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.walkin-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.walkin-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.walkin-role {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--jd-line);
+  border-radius: 12px;
+  background: var(--jd-inset);
+}
+
+.walkin-role.is-current {
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.walkin-role-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.walkin-role-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--jd-ink);
+  text-decoration: none;
+}
+
+.walkin-role-title:hover {
+  color: var(--jd-blue);
+}
+
+.walkin-chip {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.theme-dark .walkin-chip {
+  color: #fca5a5;
+}
+
+.walkin-role-meta {
+  margin: 0.4rem 0 0 !important;
+  color: var(--jd-muted);
+  font-size: 0.92rem;
+}
+
+.walkin-role .walkin-list {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.walkin-role-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--jd-blue);
+  text-decoration: none;
+}
+
+.walkin-map iframe {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.walkin-map-note {
+  margin-top: 0.5rem !important;
+  font-size: 0.85rem;
+  color: var(--jd-muted);
+}
+
+.walkin-share {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.walkin-share .btn {
+  width: 100%;
+}
+
+.walkin-share-wa {
+  background: #25d366;
+  color: #0b2e17;
+  border: 0;
+  font-weight: 700;
+}
+
+.walkin-safety {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 83, 9, 0.3);
+  background: rgba(255, 193, 7, 0.12);
+  color: var(--jd-ink);
+  line-height: 1.5;
+}
+
+.walkin-empty {
+  text-align: center;
+  padding: 2rem 1.4rem;
+}
+
+.walkin-empty h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.5rem;
+}
+
+.walkin-empty p + p {
+  margin-top: 1rem;
+}
+
+html.theme-dark .walkin-page {
+  --jd-blue: #60a5fa;
+}
+
+@media (max-width: 560px) {
+  .walkin-page #walkin-root {
+    padding: 0 0.75rem;
+  }
+
+  .walkin-hero {
+    padding: 1.2rem 1.1rem;
+  }
+
+  .walkin-card {
+    padding: 1.1rem 1rem;
+  }
+
+  .walkin-actions .btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .walkin-share {
+    grid-template-columns: 1fr;
+  }
+
+  .walkin-map iframe {
+    height: 240px;
+  }
+}

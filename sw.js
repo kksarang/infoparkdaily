@@ -1,4 +1,4 @@
-const CACHE_NAME = "infoparkdaily-v477-walkin-20261204";
+const CACHE_NAME = "infoparkdaily-v478-walkinpage-20261205";
 const PRELOAD_ASSETS = [
   "./",
   "./jobs/",
@@ -38,7 +38,7 @@ const PRELOAD_ASSETS = [
   "./assets/icons/favicon-48.png",
   "./assets/icons/favicon-192.png",
   "./assets/icons/favicon-180.png",
-  "./css/styles.css?v=20261204walkin",
+  "./css/styles.css?v=20261205page",
   "./css/sarang.css?v=20261030revamp",
   "./js/sarang.js?v=20261030revamp",
   "./css/onam.css?v=20260904v",
@@ -69,7 +69,7 @@ const PRELOAD_ASSETS = [
   "./vendor/mammoth/mammoth.browser.min.js",
   "./js/hiring-portal.js?v=20260905a",
   "./js/job-apply.js?v=20260904g",
-  "./js/job.js?v=20261204walkin",
+  "./js/job.js?v=20261205page",
   "./js/job-detail-loader.js?v=20261119a",
   "./js/company.js?v=20261029profile",
   "./js/park-companies.js?v=20261029profile",
