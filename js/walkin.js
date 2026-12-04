@@ -120,21 +120,6 @@
     return { start: start, end: end };
   }
 
-  function statusOf(win) {
-    if (!win) return null;
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var day = 86400000;
-    if (today > win.end) return { cls: "ended", text: "This walk-in drive has ended" };
-    if (today >= win.start) {
-      return win.end.getTime() === today.getTime()
-        ? { cls: "live", text: "Happening today — last day" }
-        : { cls: "live", text: "Happening now · last day " + fmt(win.end) };
-    }
-    var days = Math.round((win.start - today) / day);
-    return { cls: "soon", text: days === 1 ? "Starts tomorrow" : "Starts in " + days + " days" };
-  }
-
   function sameDrive(a, b) {
     return (
       norm(a.company) === norm(b.company) &&
@@ -220,6 +205,178 @@
     return "tel:" + p.replace(/[^\d+]/g, "");
   }
 
+  /* "9 AM – 5 PM", "10:00 – 16:00", "10:30 AM to 1 PM" → minutes from midnight. */
+  function parseHours(text) {
+    var m = String(text || "").match(
+      /(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|—|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/i
+    );
+    if (!m) return null;
+    function mer(x) {
+      return x ? x.replace(/\./g, "").toLowerCase() : "";
+    }
+    function to24(h, mm, ap) {
+      h = Number(h);
+      if (ap === "pm" && h < 12) h += 12;
+      if (ap === "am" && h === 12) h = 0;
+      return h * 60 + Number(mm || 0);
+    }
+    var ap2 = mer(m[6]);
+    var ap1 = mer(m[3]) || ap2;
+    var start = to24(m[1], m[2], ap1);
+    var end = to24(m[4], m[5], ap2);
+    if (!mer(m[3]) && start > end) start = to24(m[1], m[2], "am");
+    if (start >= end || end > 24 * 60) return null;
+    return { start: start, end: end };
+  }
+
+  function clock(mins) {
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    var ap = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12 || 12;
+    return h12 + (m ? ":" + (m < 10 ? "0" : "") + m : "") + " " + ap;
+  }
+
+  function nowMinutes() {
+    var n = new Date();
+    return n.getHours() * 60 + n.getMinutes();
+  }
+
+  function statusOf(win, hours) {
+    if (!win) return null;
+    var today = todayDate();
+    var day = 86400000;
+    var last = win.end.getTime() === today.getTime();
+    if (today > win.end) return { cls: "ended", text: "This walk-in drive has ended" };
+    if (today >= win.start) {
+      if (hours) {
+        var now = nowMinutes();
+        if (now < hours.start) return { cls: "live", text: "Today · opens at " + clock(hours.start) };
+        if (now < hours.end) return { cls: "live", text: "Open now · until " + clock(hours.end) };
+        if (last) return { cls: "ended", text: "This walk-in drive has ended" };
+        return { cls: "soon", text: "Closed for today · reopens tomorrow " + clock(hours.start) };
+      }
+      return last
+        ? { cls: "live", text: "Happening today — last day" }
+        : { cls: "live", text: "Happening now · last day " + fmt(win.end) };
+    }
+    var days = Math.round((win.start - today) / day);
+    return { cls: "soon", text: days === 1 ? "Starts tomorrow" : "Starts in " + days + " days" };
+  }
+
+  function pad(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function ymd(d) {
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  }
+
+  function hm(mins) {
+    return pad(Math.floor(mins / 60)) + pad(mins % 60) + "00";
+  }
+
+  function calendarInfo(main, win, hours, roles, venue) {
+    if (!win) return null;
+    var count = Math.round((win.end - win.start) / 86400000) + 1;
+    var title = main.company + " walk-in drive";
+    var details =
+      "Positions: " + roles.map(roleTitle).join(", ") + "\n" +
+      (main.howToApply ? main.howToApply + "\n" : "") +
+      "Details: " + window.location.origin + "/walkin/?id=" + encodeURIComponent(main.id);
+    var gDates, ics;
+    if (hours) {
+      gDates = ymd(win.start) + "T" + hm(hours.start) + "/" + ymd(win.start) + "T" + hm(hours.end);
+    } else {
+      var after = new Date(win.end);
+      after.setDate(after.getDate() + 1);
+      gDates = ymd(win.start) + "/" + ymd(after);
+    }
+    var google =
+      "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+      "&dates=" + gDates + "&ctz=Asia/Kolkata&details=" + encodeURIComponent(details) +
+      "&location=" + encodeURIComponent(venue) +
+      (hours && count > 1 ? "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=" + count) : "");
+    function icsEsc(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    }
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//InfoparkDaily//Walk-in//EN",
+      "BEGIN:VEVENT",
+      "UID:" + main.id + "@infoparkdaily.online",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+      "SUMMARY:" + icsEsc(title),
+      "LOCATION:" + icsEsc(venue),
+      "DESCRIPTION:" + icsEsc(details)
+    ];
+    if (hours) {
+      lines.push("DTSTART;TZID=Asia/Kolkata:" + ymd(win.start) + "T" + hm(hours.start));
+      lines.push("DTEND;TZID=Asia/Kolkata:" + ymd(win.start) + "T" + hm(hours.end));
+      if (count > 1) lines.push("RRULE:FREQ=DAILY;COUNT=" + count);
+    } else {
+      var next = new Date(win.end);
+      next.setDate(next.getDate() + 1);
+      lines.push("DTSTART;VALUE=DATE:" + ymd(win.start));
+      lines.push("DTEND;VALUE=DATE:" + ymd(next));
+    }
+    lines.push("END:VEVENT", "END:VCALENDAR");
+    ics = "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
+    return { google: google, ics: ics, file: main.company.replace(/[^A-Za-z0-9]+/g, "-") + "-walk-in.ics" };
+  }
+
+  /* Other upcoming walk-in drives (next 3 weeks), one card per drive. */
+  function otherDrives(main) {
+    var jobs = typeof JOBS !== "undefined" && Array.isArray(JOBS) ? JOBS : [];
+    var today = todayDate();
+    var limit = new Date(today);
+    limit.setDate(limit.getDate() + 21);
+    var seen = {};
+    var out = [];
+    jobs.forEach(function (j) {
+      if (!isWalkIn(j) || sameDrive(j, main)) return;
+      var w = driveWindow(j);
+      if (!w || w.end < today || w.start > limit) return;
+      var key = norm(j.company) + "|" + norm(walkDates(j)) + "|" + norm(venueOf(j));
+      if (seen[key]) {
+        seen[key].count++;
+        return;
+      }
+      seen[key] = { job: j, win: w, count: 1 };
+      out.push(seen[key]);
+    });
+    out.sort(function (a, b) {
+      return a.win.start - b.win.start;
+    });
+    return out.slice(0, 6);
+  }
+
+  function addEventSchema(main, win, hours, venue, roles) {
+    if (!win) return;
+    function iso(d, mins) {
+      var s = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      return mins == null ? s : s + "T" + pad(Math.floor(mins / 60)) + ":" + pad(mins % 60) + ":00+05:30";
+    }
+    var data = {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: main.company + " walk-in drive",
+      description: "Walk-in interviews for " + roles.map(roleTitle).join(", ") + ".",
+      startDate: iso(win.start, hours ? hours.start : null),
+      endDate: iso(win.end, hours ? hours.end : null),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: { "@type": "Place", name: venue.split(",")[0] || main.company, address: venue },
+      organizer: { "@type": "Organization", name: main.company, url: main.website || undefined },
+      url: window.location.origin + "/walkin/?id=" + encodeURIComponent(main.id)
+    };
+    var tag = document.createElement("script");
+    tag.type = "application/ld+json";
+    tag.textContent = JSON.stringify(data);
+    document.head.appendChild(tag);
+  }
+
   function render(main, roles) {
     var dates = walkDates(main);
     var time = main.walkinTime || "";
@@ -227,7 +384,9 @@
     var phones = phonesOf(main);
     var email = main.email || "";
     var win = driveWindow(main);
-    var status = statusOf(win);
+    var hours = parseHours(time);
+    var status = statusOf(win, hours);
+    var cal = calendarInfo(main, win, hours, roles, venue);
     var days = dayList(win);
     var today = todayDate().getTime();
     var mapsHref = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue);
@@ -282,6 +441,11 @@
     if (phones.length) {
       actions.push("<a class=\"btn btn-secondary\" href=\"" + esc(telHref(phones[0])) + "\">Call</a>");
     }
+    var calHtml = cal
+      ? "<div class=\"walkin-addcal\"><span>Add to calendar:</span>" +
+        "<a href=\"" + esc(cal.google) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Google Calendar</a>" +
+        "<a href=\"" + esc(cal.ics) + "\" download=\"" + esc(cal.file) + "\">Apple / Outlook (.ics)</a></div>"
+      : "";
 
     var hero =
       "<header class=\"walkin-hero\">" +
@@ -295,6 +459,7 @@
       "</p>" +
       (status ? "<p class=\"walkin-status walkin-status--" + status.cls + "\"><span class=\"walkin-status-dot\" aria-hidden=\"true\"></span>" + esc(status.text) + "</p>" : "") +
       (actions.length ? "<div class=\"walkin-actions\">" + actions.join("") + "</div>" : "") +
+      calHtml +
       "</div>" +
       "<div class=\"walkin-hero-cal\"><p class=\"walkin-cal-label\">" + esc(dates || "Drive dates") + "</p>" + calendar + "</div>" +
       "</header>";
@@ -310,22 +475,46 @@
       var exp = expLabel(r);
       var href = "/job/" + encodeURIComponent(r.id);
       return (
-        "<li class=\"walkin-role\">" +
+        "<li class=\"walkin-role\" data-tone=\"" + expTone(r) + "\">" +
         "<a class=\"walkin-role-title\" href=\"" + esc(href) + "\">" + esc(roleTitle(r)) + "</a>" +
         (exp ? "<span class=\"walkin-chip walkin-chip--" + expTone(r) + "\">" + esc(exp) + "</span>" : "") +
         (showQual ? "<p class=\"walkin-role-meta\">" + esc(r.qualification) + "</p>" : "") +
         (extra.length ? "<ul class=\"walkin-role-reqs\">" + extra.map(function (x) {
           return "<li>" + esc(x) + "</li>";
         }).join("") + "</ul>" : "") +
+        "<div class=\"walkin-role-foot\">" +
         "<a class=\"walkin-role-link\" href=\"" + esc(href) + "\">View role <span aria-hidden=\"true\">→</span></a>" +
+        (r.email || email
+          ? "<a class=\"walkin-role-mail\" href=\"mailto:" + esc(r.email || email) + "?subject=" +
+            esc(encodeURIComponent("Application – " + roleTitle(r) + (dates ? " (Walk-in " + dates + ")" : ""))) +
+            "\">Email for this role</a>"
+          : "") +
+        "</div>" +
         "</li>"
       );
     }).join("");
 
+    var tones = { fresher: 0, exp: 0, both: 0 };
+    roles.forEach(function (r) {
+      tones[expTone(r)]++;
+    });
+    var toneNames = { fresher: "Fresher", exp: "Experienced", both: "Fresher / Experienced" };
+    var usedTones = Object.keys(tones).filter(function (k) {
+      return tones[k];
+    });
+    var filters = roles.length > 3 && usedTones.length > 1
+      ? "<div class=\"walkin-filters\" role=\"group\" aria-label=\"Filter positions\">" +
+        "<button type=\"button\" class=\"walkin-filter is-active\" data-tone=\"all\" aria-pressed=\"true\">All <span>" + roles.length + "</span></button>" +
+        usedTones.map(function (k) {
+          return "<button type=\"button\" class=\"walkin-filter\" data-tone=\"" + k + "\" aria-pressed=\"false\">" +
+            toneNames[k] + " <span>" + tones[k] + "</span></button>";
+        }).join("") + "</div>"
+      : "";
+
     var main_col =
       "<div class=\"walkin-main\">" +
       "<section class=\"walkin-card\"><div class=\"walkin-card-head\"><h2>Open positions</h2><span class=\"walkin-count\">" +
-      roles.length + "</span></div><ul class=\"walkin-roles\">" + rolesHtml + "</ul></section>" +
+      roles.length + "</span></div>" + filters + "<ul class=\"walkin-roles\">" + rolesHtml + "</ul></section>" +
       (common.length
         ? "<section class=\"walkin-card\"><h2>" + (roles.length > 1 ? "Requirements for all positions" : "Requirements") +
           "</h2><ul class=\"walkin-checks\">" + common.map(function (x) {
@@ -350,7 +539,9 @@
       rows.push([
         "📍",
         "Venue",
-        esc(venue) + "<a class=\"walkin-inline-link\" href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Open in Google Maps →</a>"
+        esc(venue) + "<span class=\"walkin-inline-links\"><a href=\"" + esc(mapsHref) +
+          "\" target=\"_blank\" rel=\"noopener noreferrer\">Open in Google Maps →</a>" +
+          "<button type=\"button\" class=\"walkin-copy-addr\" data-copy-addr>Copy address</button></span>"
       ]);
     }
     if (phones.length) {
@@ -383,10 +574,74 @@
       "<button type=\"button\" class=\"btn btn-secondary\" data-copy-link>Copy link</button></div></section>" +
       "</aside>";
 
+    var more = otherDrives(main);
+    var moreHtml = more.length
+      ? "<section class=\"walkin-more\"><div class=\"walkin-more-head\"><h2>More walk-in drives coming up</h2>" +
+        "<a href=\"/jobs/?type=walkin\">See all walk-ins →</a></div><ul class=\"walkin-more-grid\">" +
+        more.map(function (d) {
+          var j = d.job;
+          return (
+            "<li><a class=\"walkin-more-card\" href=\"/walkin/?id=" + esc(encodeURIComponent(j.id)) + "\">" +
+            "<span class=\"walkin-more-date\"><b>" + d.win.start.getDate() + "</b>" + MONTHS[d.win.start.getMonth()] + "</span>" +
+            "<span class=\"walkin-more-body\"><strong>" + esc(j.company) + "</strong>" +
+            "<span>" + esc(d.count > 1 ? d.count + " positions" : roleTitle(j)) + "</span>" +
+            "<small>" + esc([walkDates(j), j.walkinTime].filter(Boolean).join(" · ")) + "</small></span></a></li>"
+          );
+        }).join("") + "</ul></section>"
+      : "";
+
+    var mbarItems = [];
+    if (email) {
+      mbarItems.push("<a class=\"walkin-mbar-primary\" href=\"mailto:" + esc(email) + "?subject=" +
+        esc(encodeURIComponent("Walk-in drive – " + main.company)) + "\">Email resume</a>");
+    }
+    if (phones.length) mbarItems.push("<a href=\"" + esc(telHref(phones[0])) + "\">Call</a>");
+    if (venue) mbarItems.push("<a href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Directions</a>");
+    var mbar = mbarItems.length ? "<nav class=\"walkin-mbar\" aria-label=\"Quick actions\">" + mbarItems.join("") + "</nav>" : "";
+
     root.innerHTML =
       "<a class=\"walkin-back\" href=\"/job/" + esc(encodeURIComponent(main.id)) + "\">← Back to " + esc(roleTitle(main)) + "</a>" +
       hero +
-      "<div class=\"walkin-layout\">" + main_col + side + "</div>";
+      "<div class=\"walkin-layout\">" + main_col + side + "</div>" +
+      moreHtml +
+      mbar;
+
+    addEventSchema(main, win, hours, venue, roles);
+    if (mbar) document.body.classList.add("has-walkin-mbar");
+
+    var list = root.querySelector(".walkin-roles");
+    root.querySelectorAll(".walkin-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tone = btn.getAttribute("data-tone");
+        root.querySelectorAll(".walkin-filter").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        list.querySelectorAll(".walkin-role").forEach(function (li) {
+          li.hidden = tone !== "all" && li.getAttribute("data-tone") !== tone;
+        });
+      });
+    });
+
+    var addrBtn = root.querySelector("[data-copy-addr]");
+    if (addrBtn) {
+      addrBtn.addEventListener("click", function () {
+        var ok = function () {
+          addrBtn.textContent = "Copied ✓";
+          setTimeout(function () {
+            addrBtn.textContent = "Copy address";
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(venue).then(ok, function () {
+            window.prompt("Copy the address", venue);
+          });
+        } else {
+          window.prompt("Copy the address", venue);
+        }
+      });
+    }
 
     var copy = root.querySelector("[data-copy-link]");
     if (copy) {

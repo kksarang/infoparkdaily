@@ -403,9 +403,39 @@ html.theme-dark .walkin-count {
   padding-left: 1.05rem;
 }
 
-.walkin-role-link {
+.walkin-role-foot {
   margin-top: auto;
-  padding-top: 0.2rem;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--jd-line);
+}
+
+.walkin-role-mail {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--jd-line);
+  background: var(--jd-card);
+  color: var(--jd-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.walkin-role-mail:hover {
+  border-color: var(--jd-blue);
+  color: var(--jd-blue);
+}
+
+.walkin-role[hidden] {
+  display: none;
+}
+
+.walkin-role-link {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--jd-blue);
@@ -517,11 +547,29 @@ html.theme-dark .walkin-count {
   text-decoration: underline;
 }
 
-.walkin-inline-link {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 0.88rem;
+.walkin-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.45rem;
+  font-size: 0.86rem;
   font-weight: 700;
+}
+
+.walkin-copy-addr {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--jd-line);
+  background: transparent;
+  color: var(--jd-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.walkin-copy-addr:hover {
+  color: var(--jd-ink);
+  border-color: var(--jd-muted);
 }
 
 .walkin-map {
@@ -565,6 +613,237 @@ html.theme-dark .walkin-count {
 
 .walkin-share-card h2 {
   margin-bottom: 0.8rem;
+}
+
+/* ---------- Add to calendar ---------- */
+.walkin-addcal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--jd-muted);
+}
+
+.walkin-addcal span {
+  font-weight: 600;
+}
+
+.walkin-addcal a {
+  color: var(--jd-blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.walkin-addcal a::before {
+  content: "＋ ";
+}
+
+.walkin-addcal a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Position filters ---------- */
+.walkin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: -0.2rem 0 1rem;
+}
+
+.walkin-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--jd-line);
+  background: var(--jd-inset);
+  color: var(--jd-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.walkin-filter span {
+  color: var(--jd-muted);
+  font-weight: 800;
+}
+
+.walkin-filter:hover {
+  border-color: var(--jd-muted);
+}
+
+.walkin-filter.is-active {
+  background: var(--jd-ink);
+  border-color: var(--jd-ink);
+  color: var(--jd-card);
+}
+
+html.theme-dark .walkin-filter.is-active {
+  background: #f8fafc;
+  border-color: #f8fafc;
+  color: #0f172a;
+}
+
+.walkin-filter.is-active span {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* ---------- More walk-ins ---------- */
+.walkin-more {
+  margin-top: 0.4rem;
+}
+
+.walkin-more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.walkin-more-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--jd-ink);
+}
+
+.walkin-more-head a {
+  color: var(--jd-blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.walkin-more-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.walkin-more-card {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--jd-line);
+  border-radius: 16px;
+  background: var(--jd-card);
+  box-shadow: var(--jd-shadow);
+  color: var(--jd-ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.walkin-more-card:hover {
+  border-color: var(--wk-amber);
+  transform: translateY(-2px);
+}
+
+.walkin-more-date {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--wk-amber-soft);
+  color: var(--wk-amber);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.walkin-more-date b {
+  font-size: 1.35rem;
+}
+
+.walkin-more-body {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.walkin-more-body strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.walkin-more-body span {
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.walkin-more-body small {
+  color: var(--jd-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Mobile quick-action bar ---------- */
+.walkin-mbar {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .walkin-mbar {
+    position: fixed;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border-radius: 18px;
+    border: 1px solid var(--jd-line);
+    background: var(--jd-card);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    backdrop-filter: blur(12px);
+  }
+
+  html.theme-dark .walkin-mbar {
+    background: rgba(15, 23, 42, 0.92);
+  }
+
+  .walkin-mbar a {
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 13px;
+    background: var(--jd-inset);
+    color: var(--jd-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .walkin-mbar a.walkin-mbar-primary {
+    flex-grow: 1.6;
+    background: linear-gradient(135deg, #fcd34d, #f59e0b);
+    color: #1f1300;
+  }
+
+  body.has-walkin-mbar .walkin-page {
+    padding-bottom: 5.5rem;
+  }
+
+  /* The sticky bar carries the same actions on phones. */
+  body.has-walkin-mbar .walkin-actions {
+    display: none;
+  }
 }
 
 /* ---------- Empty state ---------- */
