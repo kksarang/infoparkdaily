@@ -1,15 +1,31 @@
 /* Walk-in drive page (/walkin/?id=…). Colour tokens come from .job-detail-page in job-detail-premium.css. */
+.walkin-page {
+  --wk-amber: #b45309;
+  --wk-amber-soft: rgba(245, 158, 11, 0.14);
+  --wk-green: #15803d;
+  --wk-green-soft: rgba(22, 163, 74, 0.12);
+}
+
+html.theme-dark .walkin-page {
+  --jd-blue: #60a5fa;
+  --wk-amber: #fbbf24;
+  --wk-amber-soft: rgba(251, 191, 36, 0.12);
+  --wk-green: #4ade80;
+  --wk-green-soft: rgba(74, 222, 128, 0.12);
+}
+
 .walkin-page #walkin-root {
-  max-width: 960px;
+  max-width: 1140px;
   margin: 0 auto;
   display: grid;
-  gap: 1.1rem;
+  gap: 1.25rem;
 }
 
 .walkin-back {
   justify-self: start;
   color: var(--jd-muted);
   font-weight: 600;
+  font-size: 0.95rem;
   text-decoration: none;
 }
 
@@ -17,175 +33,334 @@
   color: var(--jd-blue);
 }
 
+/* ---------- Cards ---------- */
 .walkin-hero,
-.walkin-card,
-.walkin-fact {
+.walkin-card {
   background: var(--jd-card);
   border: 1px solid var(--jd-line);
-  border-radius: var(--jd-radius);
+  border-radius: 20px;
   box-shadow: var(--jd-shadow);
   color: var(--jd-ink);
 }
 
+.walkin-card {
+  padding: 1.4rem 1.5rem;
+}
+
+.walkin-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  color: var(--jd-ink);
+}
+
+.walkin-card p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.walkin-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.walkin-card-head h2 {
+  margin: 0;
+}
+
+.walkin-count {
+  min-width: 1.7rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--jd-blue-soft, rgba(37, 99, 235, 0.12));
+  color: var(--jd-blue);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+html.theme-dark .walkin-count {
+  background: rgba(96, 165, 250, 0.15);
+}
+
+/* ---------- Hero ---------- */
 .walkin-hero {
-  padding: 1.6rem 1.6rem 1.4rem;
-  border-color: rgba(180, 83, 9, 0.35);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 2rem;
+  align-items: center;
+  padding: 1.8rem 2rem;
   background:
-    linear-gradient(135deg, rgba(255, 193, 7, 0.14), rgba(255, 193, 7, 0.02) 60%),
+    radial-gradient(120% 140% at 100% 0%, var(--wk-amber-soft), transparent 55%),
     var(--jd-card);
 }
 
-.walkin-kicker {
-  display: inline-block;
-  margin: 0 0 0.6rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  background: #b45309;
+.walkin-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, #f59e0b, #dc2626);
+}
+
+.walkin-hero-id {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.walkin-logo {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--jd-inset);
+  border: 1px solid var(--jd-line);
+}
+
+.walkin-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.walkin-logo--text {
+  background: var(--jd-blue);
   color: #fff;
-  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 1.3rem;
+}
+
+.walkin-kicker {
+  margin: 0 0 0.2rem;
+  color: var(--wk-amber);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .walkin-hero h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
-  line-height: 1.15;
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--jd-ink);
 }
 
-.walkin-sub {
-  margin: 0.5rem 0 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+.walkin-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 1rem 0 0;
+  color: var(--jd-muted);
+  font-weight: 600;
+}
+
+.walkin-hero-meta span:first-child {
   color: var(--jd-ink);
 }
 
 .walkin-status {
-  display: inline-block;
-  margin: 0.8rem 0 0;
-  padding: 0.3rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.35rem 0.85rem;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
+.walkin-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .walkin-status--soon {
-  background: rgba(37, 99, 235, 0.12);
+  background: rgba(37, 99, 235, 0.1);
   color: var(--jd-blue);
 }
 
 .walkin-status--live {
-  background: rgba(22, 163, 74, 0.14);
-  color: #15803d;
+  background: var(--wk-green-soft);
+  color: var(--wk-green);
+}
+
+.walkin-status--live .walkin-status-dot {
+  animation: walkin-pulse 1.6s ease-in-out infinite;
 }
 
 .walkin-status--ended {
-  background: rgba(100, 116, 139, 0.16);
+  background: rgba(100, 116, 139, 0.14);
   color: var(--jd-muted);
 }
 
-html.theme-dark .walkin-status--live {
-  color: #4ade80;
+@keyframes walkin-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkin-status--live .walkin-status-dot {
+    animation: none;
+  }
 }
 
 .walkin-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 1.1rem;
+  margin-top: 1.3rem;
 }
 
-.walkin-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0.8rem;
+.walkin-actions .btn {
+  min-height: 46px;
 }
 
-.walkin-fact {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  padding: 1rem 1.1rem;
+/* Calendar strip */
+.walkin-hero-cal {
+  justify-self: end;
+  max-width: 100%;
 }
 
-.walkin-fact-icon {
-  font-size: 1.3rem;
-  line-height: 1.2;
-}
-
-.walkin-fact-label {
-  margin: 0 0 0.25rem;
-  font-size: 0.75rem;
+.walkin-cal-label {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--jd-muted);
 }
 
-.walkin-fact-value {
-  font-weight: 650;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+.walkin-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.walkin-fact-value a,
-.walkin-card p a {
-  color: var(--jd-blue);
+.walkin-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 64px;
+  padding: 0.5rem 0 0.55rem;
+  border-radius: 14px;
+  border: 1px solid var(--jd-line);
+  background: var(--jd-card);
+  box-shadow: var(--jd-shadow);
 }
 
-.walkin-card {
-  padding: 1.3rem 1.4rem;
+.walkin-day-wk,
+.walkin-day-mon {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--jd-muted);
 }
 
-.walkin-card h2 {
-  margin: 0 0 0.85rem;
-  font-size: 1.15rem;
+.walkin-day-num {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.15;
   color: var(--jd-ink);
 }
 
-.walkin-card p {
-  margin: 0;
-  line-height: 1.6;
+.walkin-day.is-today {
+  border-color: transparent;
+  background: linear-gradient(160deg, #f59e0b, #dc2626);
 }
 
-.walkin-list {
-  margin: 0;
-  padding-left: 1.2rem;
-  line-height: 1.6;
+.walkin-day.is-today span {
+  color: #fff;
 }
 
+.walkin-day-tag {
+  position: absolute;
+  top: -0.55rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #111827;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.walkin-day.is-past {
+  opacity: 0.45;
+}
+
+.walkin-days-text {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* ---------- Layout ---------- */
+.walkin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.walkin-main,
+.walkin-side {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.walkin-side {
+  position: sticky;
+  top: 96px;
+}
+
+/* ---------- Positions ---------- */
 .walkin-roles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.75rem;
 }
 
 .walkin-role {
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--jd-line);
-  border-radius: 12px;
-  background: var(--jd-inset);
-}
-
-.walkin-role.is-current {
-  border-color: rgba(37, 99, 235, 0.45);
-}
-
-.walkin-role-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.8rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--jd-line);
+  border-radius: 14px;
+  background: var(--jd-inset);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.walkin-role:hover {
+  border-color: var(--jd-blue);
+  transform: translateY(-1px);
 }
 
 .walkin-role-title {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--jd-ink);
   text-decoration: none;
 }
@@ -195,50 +370,178 @@ html.theme-dark .walkin-status--live {
 }
 
 .walkin-chip {
-  padding: 0.2rem 0.65rem;
+  padding: 0.18rem 0.6rem;
   border-radius: 999px;
-  background: rgba(220, 38, 38, 0.12);
-  color: #b91c1c;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  white-space: nowrap;
 }
 
-html.theme-dark .walkin-chip {
-  color: #fca5a5;
+.walkin-chip--fresher {
+  background: var(--wk-green-soft);
+  color: var(--wk-green);
 }
 
-.walkin-role-meta {
-  margin: 0.4rem 0 0 !important;
+.walkin-chip--exp {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--jd-blue);
+}
+
+.walkin-chip--both {
+  background: var(--wk-amber-soft);
+  color: var(--wk-amber);
+}
+
+.walkin-role-meta,
+.walkin-role-reqs {
+  margin: 0 !important;
   color: var(--jd-muted);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
-.walkin-role .walkin-list {
-  margin-top: 0.4rem;
-  font-size: 0.92rem;
+.walkin-role-reqs {
+  padding-left: 1.05rem;
 }
 
 .walkin-role-link {
-  display: inline-block;
-  margin-top: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.2rem;
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--jd-blue);
   text-decoration: none;
 }
 
+.walkin-role-link span {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.walkin-role:hover .walkin-role-link span {
+  transform: translateX(3px);
+}
+
+/* Checklist */
+.walkin-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.walkin-checks li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.walkin-checks li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--wk-green-soft);
+  color: var(--wk-green);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.walkin-footnote {
+  margin-top: 0.8rem !important;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--jd-line);
+  color: var(--jd-muted);
+  font-size: 0.9rem;
+}
+
+.walkin-safety {
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  background: var(--wk-amber-soft);
+  color: var(--jd-ink);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* ---------- Sidebar ---------- */
+.walkin-rows {
+  margin: 0;
+  display: grid;
+}
+
+.walkin-row {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--jd-line);
+}
+
+.walkin-row:first-child {
+  padding-top: 0;
+}
+
+.walkin-row:last-child {
+  border-bottom: 0;
+}
+
+.walkin-row dt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jd-muted);
+}
+
+.walkin-row dd {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.walkin-row dd a {
+  color: var(--jd-blue);
+  text-decoration: none;
+}
+
+.walkin-row dd a:hover {
+  text-decoration: underline;
+}
+
+.walkin-inline-link {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.walkin-map {
+  margin-top: 0.9rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--jd-line);
+  background: var(--jd-inset);
+}
+
 .walkin-map iframe {
   display: block;
   width: 100%;
-  height: 320px;
+  height: 220px;
   border: 0;
-  border-radius: 12px;
 }
 
 .walkin-map-note {
   margin-top: 0.5rem !important;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--jd-muted);
 }
 
@@ -250,6 +553,7 @@ html.theme-dark .walkin-chip {
 
 .walkin-share .btn {
   width: 100%;
+  min-height: 44px;
 }
 
 .walkin-share-wa {
@@ -259,19 +563,14 @@ html.theme-dark .walkin-chip {
   font-weight: 700;
 }
 
-.walkin-safety {
-  margin: 0;
-  padding: 0.9rem 1.1rem;
-  border-radius: 12px;
-  border: 1px solid rgba(180, 83, 9, 0.3);
-  background: rgba(255, 193, 7, 0.12);
-  color: var(--jd-ink);
-  line-height: 1.5;
+.walkin-share-card h2 {
+  margin-bottom: 0.8rem;
 }
 
+/* ---------- Empty state ---------- */
 .walkin-empty {
   text-align: center;
-  padding: 2rem 1.4rem;
+  padding: 2.4rem 1.4rem;
 }
 
 .walkin-empty h1 {
@@ -283,33 +582,68 @@ html.theme-dark .walkin-chip {
   margin-top: 1rem;
 }
 
-html.theme-dark .walkin-page {
-  --jd-blue: #60a5fa;
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .walkin-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .walkin-hero-cal {
+    justify-self: start;
+  }
+
+  .walkin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .walkin-side {
+    position: static;
+  }
 }
 
 @media (max-width: 560px) {
   .walkin-page #walkin-root {
     padding: 0 0.75rem;
+    gap: 1rem;
   }
 
   .walkin-hero {
-    padding: 1.2rem 1.1rem;
+    padding: 1.3rem 1.15rem 1.3rem 1.35rem;
+  }
+
+  .walkin-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
   }
 
   .walkin-card {
-    padding: 1.1rem 1rem;
+    padding: 1.15rem 1.1rem;
   }
 
   .walkin-actions .btn {
-    flex: 1 1 100%;
+    flex: 1 1 calc(50% - 0.3rem);
+    justify-content: center;
     text-align: center;
   }
 
-  .walkin-share {
-    grid-template-columns: 1fr;
+  .walkin-actions .btn-primary {
+    flex-basis: 100%;
   }
 
-  .walkin-map iframe {
-    height: 240px;
+  .walkin-days {
+    gap: 0.4rem;
+  }
+
+  .walkin-day {
+    width: 54px;
+  }
+
+  .walkin-day-num {
+    font-size: 1.3rem;
+  }
+
+  .walkin-roles {
+    grid-template-columns: 1fr;
   }
 }
