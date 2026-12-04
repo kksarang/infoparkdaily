@@ -141,27 +141,9 @@
     return "";
   }
 
-  function list(items) {
-    return "<ul class=\"walkin-list\">" + items.map(function (x) {
-      return "<li>" + esc(x) + "</li>";
-    }).join("") + "</ul>";
-  }
-
-  function card(icon, label, body) {
-    return (
-      "<div class=\"walkin-fact\"><span class=\"walkin-fact-icon\" aria-hidden=\"true\">" + icon +
-      "</span><div><p class=\"walkin-fact-label\">" + esc(label) + "</p><div class=\"walkin-fact-value\">" +
-      body + "</div></div></div>"
-    );
-  }
-
-  function section(title, body) {
-    return "<section class=\"walkin-card\"><h2>" + esc(title) + "</h2>" + body + "</section>";
-  }
-
   function notFound(message) {
     root.innerHTML =
-      "<div class=\"walkin-card walkin-empty\"><h1>Walk-in drive not found</h1><p>" + esc(message) +
+      "<div class=\"wk-card wk-empty\"><h1>Walk-in drive not found</h1><p>" + esc(message) +
       "</p><p><a class=\"btn btn-primary\" href=\"/jobs/?type=walkin\">See current walk-in drives</a></p></div>";
   }
 
@@ -192,13 +174,13 @@
 
   function logoHtml(job) {
     var src = job.logo || "";
-    var fallback = "<span class=\"walkin-logo walkin-logo--text\">" + esc(initials(job.company) || "W") + "</span>";
+    var fallback = "<span class=\"wk-logo wk-logo--text\">" + esc(initials(job.company) || "W") + "</span>";
     if (!src) return fallback;
     if (!/^(https?:)?\//.test(src)) src = "/" + src;
     return (
-      "<span class=\"walkin-logo\"><img src=\"" + esc(src) + "\" alt=\"\" loading=\"lazy\" " +
+      "<span class=\"wk-logo\"><img src=\"" + esc(src) + "\" alt=\"\" loading=\"lazy\" " +
       "onerror=\"this.parentNode.outerHTML=this.parentNode.getAttribute('data-fallback')\"></span>"
-    ).replace("<span class=\"walkin-logo\">", "<span class=\"walkin-logo\" data-fallback=\"" + esc(fallback) + "\">");
+    ).replace("<span class=\"wk-logo\">", "<span class=\"wk-logo\" data-fallback=\"" + esc(fallback) + "\">");
   }
 
   function telHref(p) {
@@ -377,6 +359,50 @@
     document.head.appendChild(tag);
   }
 
+  /* Line icons (24×24, stroke = currentColor). */
+  var ICONS = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    phone: '<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    nav: '<path d="m3 11 18-8-8 18-2-8-8-2z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/>',
+    shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m9 12 2 2 4-4"/>'
+  };
+
+  function icon(name, cls) {
+    return (
+      "<svg class=\"wk-ico" + (cls ? " " + cls : "") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" " +
+      "stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" + ICONS[name] + "</svg>"
+    );
+  }
+
+  function copyText(btn, text, doneLabel) {
+    var label = btn.innerHTML;
+    var ok = function () {
+      btn.classList.add("is-done");
+      btn.innerHTML = icon("check") + "<span>" + doneLabel + "</span>";
+      setTimeout(function () {
+        btn.classList.remove("is-done");
+        btn.innerHTML = label;
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, function () {
+        window.prompt("Copy", text);
+      });
+    } else {
+      window.prompt("Copy", text);
+    }
+  }
+
   function render(main, roles) {
     var dates = walkDates(main);
     var time = main.walkinTime || "";
@@ -391,6 +417,9 @@
     var today = todayDate().getTime();
     var mapsHref = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue);
     var pageUrl = window.location.origin + "/walkin/?id=" + encodeURIComponent(main.id);
+    var mailHref = email
+      ? "mailto:" + email + "?subject=" + encodeURIComponent("Walk-in drive – " + main.company)
+      : "";
 
     document.title = main.company + " Walk-in Drive · " + (dates || "Details") + " | InfoparkDaily";
     var desc = document.querySelector('meta[name="description"]');
@@ -402,265 +431,270 @@
       );
     }
 
-    /* Requirements every role shares go in one list; the rest stay with their role. */
-    var reqSets = roles.map(function (r) {
+    /* ---- Requirements: shared by all → shared by a group (fresher / experienced) → role-only ---- */
+    function reqs(r) {
       return (r.requirements || []).map(function (x) {
         return String(x).trim();
       }).filter(Boolean);
+    }
+    function sharedBy(list) {
+      if (!list.length) return [];
+      var sets = list.map(reqs);
+      return sets[0].filter(function (x) {
+        return sets.every(function (s) {
+          return s.indexOf(x) !== -1;
+        });
+      });
+    }
+    var common = roles.length > 1 ? sharedBy(roles) : reqs(roles[0] || {});
+    var toneNames = { fresher: "Fresher roles", exp: "Experienced roles", both: "Fresher / experienced roles" };
+    var tones = { fresher: [], exp: [], both: [] };
+    roles.forEach(function (r) {
+      tones[expTone(r)].push(r);
     });
-    var common = reqSets.length > 1
-      ? reqSets[0].filter(function (x) {
-          return reqSets.every(function (set) {
-            return set.indexOf(x) !== -1;
-          });
-        })
-      : reqSets[0] || [];
+    var groupReqs = {};
+    Object.keys(tones).forEach(function (k) {
+      if (tones[k].length > 1 && tones[k].length < roles.length) {
+        groupReqs[k] = sharedBy(tones[k]).filter(function (x) {
+          return common.indexOf(x) === -1;
+        });
+      }
+    });
+    function roleOnly(r) {
+      var g = groupReqs[expTone(r)] || [];
+      return reqs(r).filter(function (x) {
+        return common.indexOf(x) === -1 && g.indexOf(x) === -1;
+      });
+    }
 
     /* ---- Hero ---- */
-    var calendar = days.length
-      ? "<ol class=\"walkin-days\" aria-label=\"Drive days\">" + days.map(function (d) {
-          var cls = d.getTime() === today ? " is-today" : d.getTime() < today ? " is-past" : "";
+    var statusHtml = status
+      ? "<span class=\"wk-status wk-status--" + status.cls + "\"><span class=\"wk-dot\"></span>" + esc(status.text) + "</span>"
+      : "";
+    var metaHtml = [
+      time ? "<li>" + icon("clock") + esc(time) + "</li>" : "",
+      main.location ? "<li>" + icon("pin") + esc(main.location) + "</li>" : "",
+      "<li>" + icon("briefcase") + roles.length + " open position" + (roles.length === 1 ? "" : "s") + "</li>"
+    ].join("");
+    var heroActions =
+      (mailHref ? "<a class=\"wk-btn wk-btn--primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email your resume</a>" : "") +
+      (venue ? "<a class=\"wk-btn wk-btn--ghost\" href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + icon("nav") + "Directions</a>" : "") +
+      (phones.length ? "<a class=\"wk-btn wk-btn--ghost\" href=\"" + esc(telHref(phones[0])) + "\">" + icon("phone") + "Call</a>" : "");
+
+    var dayStrip = days.length
+      ? "<ol class=\"wk-days\">" + days.map(function (d) {
+          var t = d.getTime();
+          var cls = t === today ? " is-today" : t < today ? " is-past" : "";
           return (
-            "<li class=\"walkin-day" + cls + "\"><span class=\"walkin-day-wk\">" + WEEKDAYS[d.getDay()] +
-            "</span><span class=\"walkin-day-num\">" + d.getDate() + "</span><span class=\"walkin-day-mon\">" +
-            MONTHS[d.getMonth()] + "</span>" + (d.getTime() === today ? "<span class=\"walkin-day-tag\">Today</span>" : "") + "</li>"
+            "<li class=\"wk-day" + cls + "\"><span>" + WEEKDAYS[d.getDay()] + "</span><b>" + d.getDate() + "</b>" +
+            (t === today ? "<i>Today</i>" : "") + "</li>"
           );
         }).join("") + "</ol>"
-      : "<p class=\"walkin-days-text\">📅 " + esc(dates || "Check the date with the company") + "</p>";
-
-    var actions = [];
-    if (email) {
-      actions.push(
-        "<a class=\"btn btn-primary\" href=\"mailto:" + esc(email) + "?subject=" +
-          esc(encodeURIComponent("Walk-in drive – " + main.company)) + "\">Email your resume</a>"
-      );
-    }
-    if (venue) {
-      actions.push("<a class=\"btn btn-secondary\" href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Get directions</a>");
-    }
-    if (phones.length) {
-      actions.push("<a class=\"btn btn-secondary\" href=\"" + esc(telHref(phones[0])) + "\">Call</a>");
-    }
-    var calHtml = cal
-      ? "<div class=\"walkin-addcal\"><span>Add to calendar:</span>" +
-        "<a href=\"" + esc(cal.google) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Google Calendar</a>" +
-        "<a href=\"" + esc(cal.ics) + "\" download=\"" + esc(cal.file) + "\">Apple / Outlook (.ics)</a></div>"
       : "";
+    var bigDate = "";
+    if (win) {
+      var sameMonth = win.start.getMonth() === win.end.getMonth();
+      bigDate =
+        win.start.getTime() === win.end.getTime()
+          ? win.start.getDate() + " " + MONTHS[win.start.getMonth()]
+          : win.start.getDate() + (sameMonth ? "" : " " + MONTHS[win.start.getMonth()]) + "–" + win.end.getDate() + " " + MONTHS[win.end.getMonth()];
+    }
+
+    var ticket =
+      "<div class=\"wk-ticket\">" +
+      "<div class=\"wk-ticket-top\">" +
+      "<p class=\"wk-ticket-label\">Walk-in pass</p>" +
+      "<p class=\"wk-ticket-date\">" + esc(bigDate || dates || "Date TBC") + "</p>" +
+      (win ? "<p class=\"wk-ticket-year\">" + win.start.getFullYear() + (days.length > 1 ? " · " + days.length + " days" : "") + "</p>" : "") +
+      dayStrip +
+      "</div>" +
+      "<div class=\"wk-ticket-cut\" aria-hidden=\"true\"></div>" +
+      "<div class=\"wk-ticket-bottom\">" +
+      (time ? "<p class=\"wk-ticket-row\">" + icon("clock") + "<span><small>Interview hours</small>" + esc(time) + "</span></p>" : "") +
+      (cal
+        ? "<div class=\"wk-ticket-cal\"><a href=\"" + esc(cal.google) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + icon("calendar") +
+          "Google Calendar</a><a href=\"" + esc(cal.ics) + "\" download=\"" + esc(cal.file) + "\">" + icon("calendar") + "Apple / Outlook</a></div>"
+        : "") +
+      "</div></div>";
 
     var hero =
-      "<header class=\"walkin-hero\">" +
-      "<div class=\"walkin-hero-main\">" +
-      "<div class=\"walkin-hero-id\">" + logoHtml(main) +
-      "<div><p class=\"walkin-kicker\">Walk-in drive</p><h1>" + esc(main.company) + "</h1></div></div>" +
-      "<p class=\"walkin-hero-meta\">" +
-      "<span>" + roles.length + " position" + (roles.length === 1 ? "" : "s") + "</span>" +
-      (time ? "<span>⏰ " + esc(time) + "</span>" : "") +
-      (main.location ? "<span>📍 " + esc(main.location) + "</span>" : "") +
-      "</p>" +
-      (status ? "<p class=\"walkin-status walkin-status--" + status.cls + "\"><span class=\"walkin-status-dot\" aria-hidden=\"true\"></span>" + esc(status.text) + "</p>" : "") +
-      (actions.length ? "<div class=\"walkin-actions\">" + actions.join("") + "</div>" : "") +
-      calHtml +
-      "</div>" +
-      "<div class=\"walkin-hero-cal\"><p class=\"walkin-cal-label\">" + esc(dates || "Drive dates") + "</p>" + calendar + "</div>" +
-      "</header>";
+      "<header class=\"wk-hero\">" +
+      "<div class=\"wk-hero-glow\" aria-hidden=\"true\"></div>" +
+      "<div class=\"wk-hero-main\">" +
+      "<div class=\"wk-hero-tags\"><span class=\"wk-tag\">" + icon("spark") + "Walk-in drive</span>" + statusHtml + "</div>" +
+      "<div class=\"wk-hero-id\">" + logoHtml(main) + "<div><p class=\"wk-hero-kicker\">We are hiring at</p><h1>" + esc(main.company) + "</h1></div></div>" +
+      "<ul class=\"wk-hero-meta\">" + metaHtml + "</ul>" +
+      (heroActions ? "<div class=\"wk-hero-actions\">" + heroActions + "</div>" : "") +
+      "</div>" + ticket + "</header>";
+
+    /* ---- Quick stats ---- */
+    var stats = [
+      [roles.length, roles.length === 1 ? "Position" : "Positions", "briefcase"],
+      tones.fresher.length ? [tones.fresher.length, "For freshers", "users"] : null,
+      days.length ? [days.length, days.length === 1 ? "Drive day" : "Drive days", "calendar"] : null,
+      hours ? [Math.round((hours.end - hours.start) / 60) + " hrs", "Each day", "clock"] : null
+    ].filter(Boolean);
+    var statsHtml = "<ul class=\"wk-stats\">" + stats.map(function (s) {
+      return "<li>" + icon(s[2]) + "<b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></li>";
+    }).join("") + "</ul>";
 
     /* ---- Positions ---- */
-    var rolesHtml = roles.map(function (r) {
-      var extra = (r.requirements || []).filter(function (x) {
-        return common.indexOf(String(x).trim()) === -1;
-      });
-      var showQual = r.qualification && !extra.some(function (x) {
-        return /degree|diploma|graduate|qualification/i.test(x);
-      });
-      var exp = expLabel(r);
-      var href = "/job/" + encodeURIComponent(r.id);
-      return (
-        "<li class=\"walkin-role\" data-tone=\"" + expTone(r) + "\">" +
-        "<a class=\"walkin-role-title\" href=\"" + esc(href) + "\">" + esc(roleTitle(r)) + "</a>" +
-        (exp ? "<span class=\"walkin-chip walkin-chip--" + expTone(r) + "\">" + esc(exp) + "</span>" : "") +
-        (showQual ? "<p class=\"walkin-role-meta\">" + esc(r.qualification) + "</p>" : "") +
-        (extra.length ? "<ul class=\"walkin-role-reqs\">" + extra.map(function (x) {
-          return "<li>" + esc(x) + "</li>";
-        }).join("") + "</ul>" : "") +
-        "<div class=\"walkin-role-foot\">" +
-        "<a class=\"walkin-role-link\" href=\"" + esc(href) + "\">View role <span aria-hidden=\"true\">→</span></a>" +
-        (r.email || email
-          ? "<a class=\"walkin-role-mail\" href=\"mailto:" + esc(r.email || email) + "?subject=" +
-            esc(encodeURIComponent("Application – " + roleTitle(r) + (dates ? " (Walk-in " + dates + ")" : ""))) +
-            "\">Email for this role</a>"
-          : "") +
-        "</div>" +
-        "</li>"
-      );
-    }).join("");
-
-    var tones = { fresher: 0, exp: 0, both: 0 };
-    roles.forEach(function (r) {
-      tones[expTone(r)]++;
-    });
-    var toneNames = { fresher: "Fresher", exp: "Experienced", both: "Fresher / Experienced" };
     var usedTones = Object.keys(tones).filter(function (k) {
-      return tones[k];
+      return tones[k].length;
     });
+    var chipNames = { fresher: "Fresher", exp: "Experienced", both: "Fresher / Exp." };
     var filters = roles.length > 3 && usedTones.length > 1
-      ? "<div class=\"walkin-filters\" role=\"group\" aria-label=\"Filter positions\">" +
-        "<button type=\"button\" class=\"walkin-filter is-active\" data-tone=\"all\" aria-pressed=\"true\">All <span>" + roles.length + "</span></button>" +
+      ? "<div class=\"wk-filters\" role=\"group\" aria-label=\"Filter positions\">" +
+        "<button type=\"button\" class=\"wk-filter is-active\" data-tone=\"all\" aria-pressed=\"true\">All <span>" + roles.length + "</span></button>" +
         usedTones.map(function (k) {
-          return "<button type=\"button\" class=\"walkin-filter\" data-tone=\"" + k + "\" aria-pressed=\"false\">" +
-            toneNames[k] + " <span>" + tones[k] + "</span></button>";
+          return "<button type=\"button\" class=\"wk-filter\" data-tone=\"" + k + "\" aria-pressed=\"false\">" + chipNames[k] +
+            " <span>" + tones[k].length + "</span></button>";
         }).join("") + "</div>"
       : "";
 
-    var main_col =
-      "<div class=\"walkin-main\">" +
-      "<section class=\"walkin-card\"><div class=\"walkin-card-head\"><h2>Open positions</h2><span class=\"walkin-count\">" +
-      roles.length + "</span></div>" + filters + "<ul class=\"walkin-roles\">" + rolesHtml + "</ul></section>" +
-      (common.length
-        ? "<section class=\"walkin-card\"><h2>" + (roles.length > 1 ? "Requirements for all positions" : "Requirements") +
-          "</h2><ul class=\"walkin-checks\">" + common.map(function (x) {
-            return "<li>" + esc(x) + "</li>";
-          }).join("") + "</ul></section>"
-        : "") +
-      (main.howToApply || main.hiringNotes
-        ? "<section class=\"walkin-card\"><h2>How to apply</h2>" +
-          (main.howToApply ? "<p>" + esc(main.howToApply) + "</p>" : "") +
-          (main.hiringNotes ? "<p class=\"walkin-footnote\">" + esc(main.hiringNotes) + "</p>" : "") +
-          "</section>"
-        : "") +
-      "<p class=\"walkin-safety\"><strong>Before you go:</strong> verify this drive on the company’s official website or email. " +
-      "InfoparkDaily is not the employer. Never pay anyone for a job or interview.</p>" +
+    var rolesHtml = roles.map(function (r, i) {
+      var exp = expLabel(r);
+      var only = roleOnly(r);
+      var href = "/job/" + encodeURIComponent(r.id);
+      var roleMail = (r.email || email)
+        ? "mailto:" + (r.email || email) + "?subject=" +
+          encodeURIComponent("Application – " + roleTitle(r) + (dates ? " (Walk-in " + dates + ")" : ""))
+        : "";
+      return (
+        "<li class=\"wk-role\" data-tone=\"" + expTone(r) + "\">" +
+        "<span class=\"wk-role-num\">" + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>" +
+        "<div class=\"wk-role-body\">" +
+        "<a class=\"wk-role-title\" href=\"" + esc(href) + "\">" + esc(roleTitle(r)) + "</a>" +
+        "<div class=\"wk-role-tags\">" + (exp ? "<span class=\"wk-chip wk-chip--" + expTone(r) + "\">" + esc(exp) + "</span>" : "") +
+        (r.qualification && !groupReqs[expTone(r)] ? "<span class=\"wk-role-qual\">" + esc(r.qualification) + "</span>" : "") + "</div>" +
+        (only.length ? "<p class=\"wk-role-note\">" + only.map(esc).join(" · ") + "</p>" : "") +
+        "</div>" +
+        "<div class=\"wk-role-actions\">" +
+        (roleMail ? "<a class=\"wk-icon-btn\" href=\"" + esc(roleMail) + "\" title=\"Email for this role\" aria-label=\"Email for " + esc(roleTitle(r)) + "\">" + icon("mail") + "</a>" : "") +
+        "<a class=\"wk-role-go\" href=\"" + esc(href) + "\">Details" + icon("arrow") + "</a>" +
+        "</div></li>"
+      );
+    }).join("");
+
+    /* ---- Who can apply ---- */
+    var whoBlocks = [];
+    if (common.length) whoBlocks.push([roles.length > 1 ? "All positions" : "Requirements", common]);
+    Object.keys(groupReqs).forEach(function (k) {
+      if (groupReqs[k].length) whoBlocks.push([toneNames[k], groupReqs[k]]);
+    });
+    var whoHtml = whoBlocks.length
+      ? "<section class=\"wk-card\"><h2>" + icon("users") + "Who can apply</h2><div class=\"wk-who\">" +
+        whoBlocks.map(function (b) {
+          return "<div class=\"wk-who-group\"><p class=\"wk-who-label\">" + esc(b[0]) + "</p><ul class=\"wk-checks\">" +
+            b[1].map(function (x) {
+              return "<li>" + icon("check") + "<span>" + esc(x) + "</span></li>";
+            }).join("") + "</ul></div>";
+        }).join("") + "</div></section>"
+      : "";
+
+    var howHtml = main.howToApply || main.hiringNotes
+      ? "<section class=\"wk-card\"><h2>" + icon("briefcase") + "How to apply</h2>" +
+        (main.howToApply ? "<p class=\"wk-how\">" + esc(main.howToApply) + "</p>" : "") +
+        (main.hiringNotes ? "<p class=\"wk-foot\">" + esc(main.hiringNotes) + "</p>" : "") + "</section>"
+      : "";
+
+    var mainCol =
+      "<div class=\"wk-main\">" +
+      "<section class=\"wk-card\"><div class=\"wk-card-head\"><h2>" + icon("briefcase") + "Open positions</h2>" + filters + "</div>" +
+      "<ol class=\"wk-roles\">" + rolesHtml + "</ol></section>" +
+      whoHtml + howHtml +
+      "<p class=\"wk-safety\">" + icon("shield") + "<span><strong>Stay safe.</strong> Verify this drive on the company’s official website or email before you go. " +
+      "InfoparkDaily is not the employer. Never pay anyone for a job or interview.</span></p>" +
       "</div>";
 
     /* ---- Sidebar ---- */
-    var rows = [];
-    rows.push(["📅", "Dates", esc(dates || "Check with the company")]);
-    if (time) rows.push(["⏰", "Time", esc(time)]);
-    if (venue) {
-      rows.push([
-        "📍",
-        "Venue",
-        esc(venue) + "<span class=\"walkin-inline-links\"><a href=\"" + esc(mapsHref) +
-          "\" target=\"_blank\" rel=\"noopener noreferrer\">Open in Google Maps →</a>" +
-          "<button type=\"button\" class=\"walkin-copy-addr\" data-copy-addr>Copy address</button></span>"
-      ]);
+    var venueCard = venue
+      ? "<section class=\"wk-card wk-venue\">" +
+        "<div class=\"wk-map\"><iframe title=\"Walk-in venue map\" src=\"https://maps.google.com/maps?q=" + esc(encodeURIComponent(venue)) +
+        "&hl=en&z=16&output=embed\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\"></iframe></div>" +
+        "<div class=\"wk-venue-body\"><p class=\"wk-side-label\">" + icon("pin") + "Interview venue</p>" +
+        "<p class=\"wk-venue-addr\">" + esc(venue) + "</p>" +
+        "<div class=\"wk-venue-actions\"><a class=\"wk-btn wk-btn--dark\" href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" +
+        icon("nav") + "Get directions</a><button type=\"button\" class=\"wk-btn wk-btn--soft\" data-copy-addr>" + icon("copy") + "<span>Copy</span></button></div>" +
+        "<p class=\"wk-map-note\">Map pin is placed from the address text. Check it before you travel.</p></div></section>"
+      : "";
+
+    var contactRows = phones.map(function (p) {
+      return "<a class=\"wk-contact\" href=\"" + esc(telHref(p)) + "\"><span class=\"wk-contact-ico\">" + icon("phone") + "</span><span><small>Call</small>" + esc(p) + "</span></a>";
+    });
+    if (email) {
+      contactRows.push("<a class=\"wk-contact\" href=\"" + esc(mailHref) + "\"><span class=\"wk-contact-ico\">" + icon("mail") + "</span><span><small>Email</small>" + esc(email) + "</span></a>");
     }
-    if (phones.length) {
-      rows.push(["📞", "Phone", phones.map(function (p) {
-        return "<a href=\"" + esc(telHref(p)) + "\">" + esc(p) + "</a>";
-      }).join("<br>")]);
-    }
-    if (email) rows.push(["✉️", "Email", "<a href=\"mailto:" + esc(email) + "\">" + esc(email) + "</a>"]);
+    var contactCard = contactRows.length
+      ? "<section class=\"wk-card\"><p class=\"wk-side-label\">" + icon("phone") + "Contact</p><div class=\"wk-contacts\">" + contactRows.join("") + "</div></section>"
+      : "";
 
     var shareText = main.company + " walk-in drive" + (dates ? " · " + dates : "") + (time ? " · " + time : "") +
       "\n" + roles.map(function (r) {
         return "• " + roleTitle(r);
       }).join("\n") + "\n" + pageUrl;
+    var shareCard =
+      "<section class=\"wk-card wk-share\"><p class=\"wk-side-label\">" + icon("share") + "Know someone who fits?</p><div class=\"wk-share-row\">" +
+      "<a class=\"wk-btn wk-btn--wa\" href=\"https://wa.me/?text=" + esc(encodeURIComponent(shareText)) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Share on WhatsApp</a>" +
+      "<button type=\"button\" class=\"wk-btn wk-btn--soft\" data-copy-link>" + icon("copy") + "<span>Copy link</span></button></div></section>";
 
-    var side =
-      "<aside class=\"walkin-side\">" +
-      "<section class=\"walkin-card walkin-where\"><h2>When &amp; where</h2><dl class=\"walkin-rows\">" +
-      rows.map(function (r) {
-        return "<div class=\"walkin-row\"><dt><span aria-hidden=\"true\">" + r[0] + "</span>" + r[1] + "</dt><dd>" + r[2] + "</dd></div>";
-      }).join("") + "</dl>" +
-      (venue
-        ? "<div class=\"walkin-map\"><iframe title=\"Walk-in venue map\" src=\"https://maps.google.com/maps?q=" +
-          esc(encodeURIComponent(venue)) + "&hl=en&z=16&output=embed\" loading=\"lazy\" referrerpolicy=\"no-referrer-when-downgrade\"></iframe></div>" +
-          "<p class=\"walkin-map-note\">Pin placed from the address text. Check it before you travel.</p>"
-        : "") +
-      "</section>" +
-      "<section class=\"walkin-card walkin-share-card\"><h2>Share with a friend</h2><div class=\"walkin-share\">" +
-      "<a class=\"btn walkin-share-wa\" href=\"https://wa.me/?text=" + esc(encodeURIComponent(shareText)) +
-      "\" target=\"_blank\" rel=\"noopener noreferrer\">WhatsApp</a>" +
-      "<button type=\"button\" class=\"btn btn-secondary\" data-copy-link>Copy link</button></div></section>" +
-      "</aside>";
+    var side = "<aside class=\"wk-side\">" + venueCard + contactCard + shareCard + "</aside>";
 
+    /* ---- More drives ---- */
     var more = otherDrives(main);
     var moreHtml = more.length
-      ? "<section class=\"walkin-more\"><div class=\"walkin-more-head\"><h2>More walk-in drives coming up</h2>" +
-        "<a href=\"/jobs/?type=walkin\">See all walk-ins →</a></div><ul class=\"walkin-more-grid\">" +
+      ? "<section class=\"wk-more\"><div class=\"wk-more-head\"><h2>More walk-in drives coming up</h2>" +
+        "<a href=\"/jobs/?type=walkin\">See all" + icon("arrow") + "</a></div><ul class=\"wk-more-grid\">" +
         more.map(function (d) {
           var j = d.job;
           return (
-            "<li><a class=\"walkin-more-card\" href=\"/walkin/?id=" + esc(encodeURIComponent(j.id)) + "\">" +
-            "<span class=\"walkin-more-date\"><b>" + d.win.start.getDate() + "</b>" + MONTHS[d.win.start.getMonth()] + "</span>" +
-            "<span class=\"walkin-more-body\"><strong>" + esc(j.company) + "</strong>" +
+            "<li><a class=\"wk-more-card\" href=\"/walkin/?id=" + esc(encodeURIComponent(j.id)) + "\">" +
+            "<span class=\"wk-more-date\"><b>" + d.win.start.getDate() + "</b>" + MONTHS[d.win.start.getMonth()] + "</span>" +
+            "<span class=\"wk-more-body\"><strong>" + esc(j.company) + "</strong>" +
             "<span>" + esc(d.count > 1 ? d.count + " positions" : roleTitle(j)) + "</span>" +
             "<small>" + esc([walkDates(j), j.walkinTime].filter(Boolean).join(" · ")) + "</small></span></a></li>"
           );
         }).join("") + "</ul></section>"
       : "";
 
-    var mbarItems = [];
-    if (email) {
-      mbarItems.push("<a class=\"walkin-mbar-primary\" href=\"mailto:" + esc(email) + "?subject=" +
-        esc(encodeURIComponent("Walk-in drive – " + main.company)) + "\">Email resume</a>");
-    }
-    if (phones.length) mbarItems.push("<a href=\"" + esc(telHref(phones[0])) + "\">Call</a>");
-    if (venue) mbarItems.push("<a href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Directions</a>");
-    var mbar = mbarItems.length ? "<nav class=\"walkin-mbar\" aria-label=\"Quick actions\">" + mbarItems.join("") + "</nav>" : "";
+    /* ---- Mobile quick bar ---- */
+    var mbar = [];
+    if (mailHref) mbar.push("<a class=\"wk-mbar-primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email resume</a>");
+    if (phones.length) mbar.push("<a href=\"" + esc(telHref(phones[0])) + "\" aria-label=\"Call\">" + icon("phone") + "<span>Call</span></a>");
+    if (venue) mbar.push("<a href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Directions\">" + icon("nav") + "<span>Map</span></a>");
+    var mbarHtml = mbar.length ? "<nav class=\"wk-mbar\" aria-label=\"Quick actions\">" + mbar.join("") + "</nav>" : "";
 
     root.innerHTML =
-      "<a class=\"walkin-back\" href=\"/job/" + esc(encodeURIComponent(main.id)) + "\">← Back to " + esc(roleTitle(main)) + "</a>" +
-      hero +
-      "<div class=\"walkin-layout\">" + main_col + side + "</div>" +
-      moreHtml +
-      mbar;
+      "<a class=\"wk-back\" href=\"/job/" + esc(encodeURIComponent(main.id)) + "\">← Back to " + esc(roleTitle(main)) + "</a>" +
+      hero + statsHtml +
+      "<div class=\"wk-layout\">" + mainCol + side + "</div>" +
+      moreHtml + mbarHtml;
 
     addEventSchema(main, win, hours, venue, roles);
-    if (mbar) document.body.classList.add("has-walkin-mbar");
+    if (mbarHtml) document.body.classList.add("has-wk-mbar");
 
-    var list = root.querySelector(".walkin-roles");
-    root.querySelectorAll(".walkin-filter").forEach(function (btn) {
+    var list = root.querySelector(".wk-roles");
+    root.querySelectorAll(".wk-filter").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var tone = btn.getAttribute("data-tone");
-        root.querySelectorAll(".walkin-filter").forEach(function (b) {
+        root.querySelectorAll(".wk-filter").forEach(function (b) {
           var on = b === btn;
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        list.querySelectorAll(".walkin-role").forEach(function (li) {
+        list.querySelectorAll(".wk-role").forEach(function (li) {
           li.hidden = tone !== "all" && li.getAttribute("data-tone") !== tone;
         });
       });
     });
-
     var addrBtn = root.querySelector("[data-copy-addr]");
-    if (addrBtn) {
-      addrBtn.addEventListener("click", function () {
-        var ok = function () {
-          addrBtn.textContent = "Copied ✓";
-          setTimeout(function () {
-            addrBtn.textContent = "Copy address";
-          }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(venue).then(ok, function () {
-            window.prompt("Copy the address", venue);
-          });
-        } else {
-          window.prompt("Copy the address", venue);
-        }
-      });
-    }
-
-    var copy = root.querySelector("[data-copy-link]");
-    if (copy) {
-      copy.addEventListener("click", function () {
-        var done = function () {
-          copy.textContent = "Link copied";
-          setTimeout(function () {
-            copy.textContent = "Copy link";
-          }, 1800);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(pageUrl).then(done, function () {
-            window.prompt("Copy this link", pageUrl);
-          });
-        } else {
-          window.prompt("Copy this link", pageUrl);
-        }
-      });
-    }
+    if (addrBtn) addrBtn.addEventListener("click", function () {
+      copyText(addrBtn, venue, "Copied");
+    });
+    var linkBtn = root.querySelector("[data-copy-link]");
+    if (linkBtn) linkBtn.addEventListener("click", function () {
+      copyText(linkBtn, pageUrl, "Link copied");
+    });
   }
 
   function start() {
