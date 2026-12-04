@@ -10,7 +10,7 @@
   --jd-line: #e8ecf1;
   --jd-card: #ffffff;
   --jd-inset: #f8fafc;
-  --jd-bg: #f4f6f9;
+  --jd-bg: #ffffff;
   --jd-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   --jd-radius: 16px;
   background: var(--jd-bg);
@@ -1329,7 +1329,7 @@ html.theme-dark .ipd-apply-status.is-ok {
 
 html.theme-light body .jobs-page.job-detail-page,
 html.theme-light .job-detail-page {
-  background: #f4f6f9;
+  background: #ffffff;
 }
 
 .job-detail-page .job-detail-loading {
@@ -1604,4 +1604,13 @@ body.jd-alert-open .jobs-sticky-cta {
 /* Breathing room between the job layout and the share card */
 .job-detail-page .job-share-panel {
   margin-top: 1.25rem;
+}
+
+/* No separate panel colour behind job / walk-in pages: use the site background in light and dark, on every screen size. */
+.job-detail-page,
+html.theme-light .job-detail-page,
+html.theme-dark .job-detail-page,
+html.theme-light body .jobs-page.job-detail-page,
+html.theme-dark body .jobs-page.job-detail-page {
+  background: transparent;
 }
