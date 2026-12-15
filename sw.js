@@ -1,4 +1,4 @@
-const CACHE_NAME = "infoparkdaily-v479-latestinfopark-20261215";
+const CACHE_NAME = "infoparkdaily-v480-latestmix-20261215";
 const PRELOAD_ASSETS = [
   "./",
   "./jobs/",
@@ -62,7 +62,7 @@ const PRELOAD_ASSETS = [
   "./js/cyberpark-jobs.js?v=20260805p",
   "./js/infopark-jobs.js?v=20260805p",
   "./js/technopark-jobs.js?v=20260805p",
-  "./js/jobs.js?v=20261215lip",
+  "./js/jobs.js?v=20261215mix",
   "./js/ats-checker.js?v=20261118bar",
   "./vendor/pdfjs/pdf.min.js",
   "./vendor/pdfjs/pdf.worker.min.js",

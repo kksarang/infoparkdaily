@@ -28,20 +28,54 @@
       job.source === "Infopark";
 
     // First guess from the index; js/jobs.js then sends the exact counts it lists ("ipd:latest-counts").
-    let latestCount = jobs.filter((j) => ids.has(String(j.id)) && isOpen(j)).length;
-    let moreCount = jobs.filter((j) => !ids.has(String(j.id)) && isInfopark(j) && isOpen(j)).length;
+    const picksGuess = jobs.filter((j) => ids.has(String(j.id)) && isOpen(j)).length;
+    const moreGuess = jobs.filter((j) => !ids.has(String(j.id)) && isInfopark(j) && isOpen(j)).length;
+    const counts = {
+      picks: picksGuess,
+      more: moreGuess,
+      latest: cfg.combined ? picksGuess + moreGuess : picksGuess
+    };
 
     const $ = (id) => document.getElementById(id);
+    const setText = (id, text) => {
+      const el = $(id);
+      if (el) el.textContent = text;
+    };
     function paintCounts() {
-      if ($("lip-count-latest")) $("lip-count-latest").textContent = latestCount;
-      if ($("lip-count-more")) $("lip-count-more").textContent = moreCount;
+      setText("lip-count-latest", counts.latest);
+      setText("lip-count-picks", counts.picks);
+      setText("lip-count-more", counts.more);
     }
     paintCounts();
     const updated = niceDate(cfg.updated);
-    if ($("lip-updated") && updated) $("lip-updated").textContent = `Updated ${updated}`;
+    if (updated) setText("lip-updated", `Updated ${updated}`);
 
     const tabs = Array.from(document.querySelectorAll(".lip-scope-btn"));
     const nextBtn = $("lip-next-btn");
+    const nextPanel = $("lip-next");
+    const when = updated ? ` · ${updated}` : "";
+
+    /* What each view says, and where the panel under the grid leads. */
+    function views() {
+      const v = {
+        picks: {
+          title: cfg.listTitle || "Newest Infopark picks",
+          note: `${counts.picks} ${cfg.noteLabel || "hand-picked from the Infopark portal"}${when} · open a card for full details`,
+          next: cfg.combined
+            ? { scope: "latest", kicker: "Want more?", title: `All ${counts.latest} latest Infopark jobs`, text: "These picks first, then every other recent Infopark job.", btn: "See all latest jobs →" }
+            : { scope: "more", kicker: "Seen these?", title: `${counts.more} more open jobs at Infopark`, text: "Every other open Infopark job on InfoparkDaily, with the same filters.", btn: "See more Infopark jobs →" }
+        },
+        more: {
+          title: "More open Infopark jobs",
+          note: "Every other open Infopark job on InfoparkDaily · newest first",
+          next: { scope: cfg.combined ? "picks" : "latest", kicker: "Just landed", title: `${counts.picks} ${cfg.nextLabel || "newest Infopark picks"}`, text: "The latest hand-picked openings.", btn: `← Back to ${cfg.nextLabel || "the newest picks"}` }
+        }
+      };
+      v.latest = cfg.combined
+        ? { title: cfg.combinedTitle || "Latest Infopark jobs", note: `${cfg.combinedNote || "Top picks first, then every recent Infopark job"}${when}`, next: null }
+        : v.picks;
+      return v;
+    }
 
     function paint(scope) {
       document.body.dataset.latestScope = scope;
@@ -50,20 +84,18 @@
         tab.classList.toggle("is-active", on);
         tab.setAttribute("aria-selected", on ? "true" : "false");
       });
-      const latest = scope === "latest";
-      $("lip-list-title").textContent = latest ? cfg.listTitle || "Newest Infopark picks" : "More open Infopark jobs";
-      $("lip-list-note").textContent = latest
-        ? `${latestCount} ${cfg.noteLabel || "hand-picked from the Infopark portal"}${updated ? ` · ${updated}` : ""} · open a card for full details`
-        : "Every other open Infopark job on InfoparkDaily · newest first";
-      $("lip-next-kicker").textContent = latest ? "Seen the newest?" : "Just landed";
-      $("lip-next-title").textContent = latest
-        ? `${moreCount} more open jobs at Infopark`
-        : `${latestCount} ${cfg.nextLabel || "newest Infopark picks"}`;
-      $("lip-next-text").textContent = latest
-        ? "Every other open Infopark job on InfoparkDaily, with the same filters."
-        : "The latest hand-picked openings from the Infopark portal.";
-      nextBtn.dataset.scope = latest ? "more" : "latest";
-      nextBtn.textContent = latest ? "See more Infopark jobs →" : `← Back to ${cfg.nextLabel || "the newest picks"}`;
+      const all = views();
+      const view = all[scope] || all.latest;
+      setText("lip-list-title", view.title);
+      setText("lip-list-note", view.note);
+      if (nextPanel) nextPanel.hidden = !view.next;
+      if (view.next) {
+        setText("lip-next-kicker", view.next.kicker);
+        setText("lip-next-title", view.next.title);
+        setText("lip-next-text", view.next.text);
+        nextBtn.dataset.scope = view.next.scope;
+        nextBtn.textContent = view.next.btn;
+      }
     }
 
     function setScope(scope, scroll) {
@@ -75,13 +107,15 @@
       }
     }
 
-    const initial = new URLSearchParams(window.location.search).get("view") === "more" ? "more" : "latest";
+    const viewParam = new URLSearchParams(window.location.search).get("view");
+    const initial = viewParam === "more" || viewParam === "picks" ? viewParam : "latest";
     paint(initial);
 
     window.addEventListener("ipd:latest-counts", (event) => {
       const c = event.detail || {};
-      if (Number.isFinite(c.latest)) latestCount = c.latest;
-      if (Number.isFinite(c.more)) moreCount = c.more;
+      ["latest", "picks", "more"].forEach((k) => {
+        if (Number.isFinite(c[k])) counts[k] = c[k];
+      });
       paintCounts();
       paint(document.body.dataset.latestScope || initial);
     });

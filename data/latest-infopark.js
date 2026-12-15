@@ -1,20 +1,24 @@
 /* Hand-picked job lists for the reel / DM pages. Each page picks its list with <body data-latest-page="<key>">.
    latest → /infopark-jobs/latest/   hr → /infopark-jobs/hr/
-   For a new reel, replace the ids and the date of that list. */
+   For a new reel, replace the ids and the date of that list. Ids show in this order.
+   combined: true → the picks first, then every other recent Infopark job in the same list. */
 window.IPD_PICK_LISTS = {
   "latest": {
     "updated": "2026-12-15",
     "title": "Latest Infopark Jobs",
-    "listTitle": "Newest Infopark picks",
-    "tabLabel": "Newest picks",
-    "nextLabel": "newest Infopark picks",
+    "combined": true,
+    "combinedTitle": "Latest Infopark jobs",
+    "combinedNote": "Top picks first (DevOps, cyber security, AI), then every recent Infopark job",
+    "listTitle": "Top Infopark picks",
+    "tabLabel": "Top picks",
+    "nextLabel": "top picks",
     "noteLabel": "hand-picked from the Infopark portal",
     "ids": [
       "ipv-saints-masters-devops-intern-dec26",
-      "ipv-idatalytics-pvt-ltd-applied-ai-engineer-fresher-dec26",
       "ipv-saints-masters-security-engineer-trainee-dec26",
-      "ipv-empress-infotech-software-engineer-dec26",
+      "ipv-idatalytics-pvt-ltd-applied-ai-engineer-fresher-dec26",
       "ipv-mozilor-technologies-pvt-ltd-ai-search-agentic-growth-specialist-dec26",
+      "ipv-empress-infotech-software-engineer-dec26",
       "ipv-scasys-software-solutions-uiux-developer-fresher-dec26",
       "ipv-lucidplus-business-development-associate-trainee-dec26",
       "ipv-codedesign-technologies-creative-digital-marketer-dec26",

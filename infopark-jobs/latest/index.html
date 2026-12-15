@@ -98,7 +98,7 @@
     <meta name="google-adsense-account" content="ca-pub-4593359890362954" />
     
     <link rel="stylesheet" href="/css/job-save.css?v=20261102share" />
-    <link rel="stylesheet" href="/css/latest-infopark.css?v=20261215b" />
+    <link rel="stylesheet" href="/css/latest-infopark.css?v=20261215e" />
   </head>
   <body class="jobs-body jobs-marketplace latest-ip-page dark" data-latest-page="latest">
     <script>
@@ -154,10 +154,10 @@
           <div class="lip-scope" role="tablist" aria-label="Which jobs to show">
             <button type="button" class="lip-scope-btn is-active" role="tab" aria-selected="true" data-scope="latest">
               <span class="lip-scope-dot" aria-hidden="true"></span>
-              Newest picks <span class="lip-scope-count" id="lip-count-latest">0</span>
+              All latest jobs <span class="lip-scope-count" id="lip-count-latest">0</span>
             </button>
-            <button type="button" class="lip-scope-btn" role="tab" aria-selected="false" data-scope="more">
-              More Infopark jobs <span class="lip-scope-count" id="lip-count-more">0</span>
+            <button type="button" class="lip-scope-btn" role="tab" aria-selected="false" data-scope="picks">
+              Top picks <span class="lip-scope-count" id="lip-count-picks">0</span>
             </button>
             <button type="button" class="lip-share" id="lip-share" aria-label="Share this page">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
@@ -391,7 +391,7 @@
         <aside class="jobs-ad ipd-ad-slot" id="jobs-ad-slot" data-ad-slot="jobs-listing" hidden aria-hidden="true"></aside>
         <div class="ej-listings-head">
           <div class="ej-listings-head-copy">
-            <h2 class="ej-listings-title" id="lip-list-title">Newest Infopark picks</h2>
+            <h2 class="ej-listings-title" id="lip-list-title">Latest Infopark jobs</h2>
             <p class="ej-listings-note" id="lip-list-note">Hand-picked from the Infopark portal · open a card for full details</p>
           </div>
           <button type="button" id="jobs-filter-open" class="ej-filter-open-btn" aria-controls="jobs-filters-sheet" aria-expanded="false">
@@ -408,7 +408,7 @@
         <div class="jobs-load-more-wrap">
           <button type="button" id="jobs-load-more" class="btn btn-secondary" hidden>Load more</button>
         </div>
-        <div class="lip-next" id="lip-next">
+        <div class="lip-next" id="lip-next" hidden>
           <div class="lip-next-copy">
             <p class="lip-next-kicker" id="lip-next-kicker">Seen the newest?</p>
             <h3 id="lip-next-title">More open jobs at Infopark</h3>
@@ -617,9 +617,9 @@
     <script src="/js/ipd-firestore-rest.js?v=20261110ip" defer></script>
     <script src="/js/community-jobs.js?v=20261104tags" defer></script>
     <script src="/js/job-actions.js?v=20261102share" defer></script>
-    <script src="/data/latest-infopark.js?v=20261215d" defer></script>
-    <script src="/js/latest-infopark.js?v=20261215d" defer></script>
-    <script src="/js/jobs.js?v=20261215lip" defer></script>
+    <script src="/data/latest-infopark.js?v=20261215e" defer></script>
+    <script src="/js/latest-infopark.js?v=20261215e" defer></script>
+    <script src="/js/jobs.js?v=20261215mix" defer></script>
     <script src="/js/ads.js?v=20260805a" defer></script>
   </body>
 </html>

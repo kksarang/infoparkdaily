@@ -221,3 +221,29 @@ body.dark .lip-scope-count {
     width: 100%;
   }
 }
+
+/* Divider between the picks and the other recent Infopark jobs (combined list) */
+.lip-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0.6rem 0 0.1rem;
+  color: var(--ej-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lip-divider::before,
+.lip-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ej-line);
+}
+
+.lip-next[hidden] {
+  display: none;
+}

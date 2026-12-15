@@ -130,11 +130,21 @@
       ? window.IPD_LATEST_INFOPARK
       : null;
   const latestIds = new Set(LATEST ? LATEST.ids.map(String) : []);
-  let latestScope = LATEST && new URLSearchParams(window.location.search).get("view") === "more" ? "more" : "latest";
+  const latestOrder = new Map(LATEST ? LATEST.ids.map((id, i) => [String(id), i]) : []);
+  /* combined lists: "latest" = the picks first, in list order, then every other Infopark job. */
+  const latestCombined = Boolean(LATEST && LATEST.combined);
+  const initialView = new URLSearchParams(window.location.search).get("view");
+  let latestScope = LATEST && (initialView === "more" || initialView === "picks") ? initialView : "latest";
   function matchesScope(job) {
     if (!LATEST) return true;
     const inList = latestIds.has(String(job.id));
-    return latestScope === "latest" ? inList : !inList && isInfoparkJob(job);
+    if (latestScope === "picks") return inList;
+    if (latestScope === "more") return !inList && isInfoparkJob(job);
+    return latestCombined ? inList || isInfoparkJob(job) : inList;
+  }
+  function pickRank(job) {
+    const r = latestOrder.get(String(job.id));
+    return r === undefined ? Number.POSITIVE_INFINITY : r;
   }
   const jobIndex = new Map(JOBS.map((job, index) => [job, index]));
 
@@ -1069,7 +1079,7 @@
     if (activeSkills.size) params.set("skill", [...activeSkills].join(","));
     if (activeSalary !== "all") params.set("pay", activeSalary);
     if (roleQuery) params.set("role", roleQuery);
-    if (LATEST && latestScope === "more") params.set("view", "more");
+    if (LATEST && latestScope !== "latest") params.set("view", latestScope);
 
     const qs = params.toString();
     const path = window.location.pathname || "/jobs/";
@@ -1315,6 +1325,13 @@
     list.sort((a, b) => {
       const sink = expiredWeight(a) - expiredWeight(b);
       if (sink !== 0) return sink;
+
+      if (LATEST && latestScope !== "more") {
+        const ra = pickRank(a);
+        const rb = pickRank(b);
+        if (ra !== rb) return ra < rb ? -1 : 1;
+        if (ra !== Number.POSITIVE_INFINITY) return 0;
+      }
 
       if (scores) {
         const diff = scores.get(b) - scores.get(a);
@@ -1898,7 +1915,16 @@
       grid.setAttribute("aria-busy", "false");
     }
     const visible = jobs.slice(0, visibleCount);
-    grid.innerHTML = visible.map((job, i) => renderCard(job, i)).join("");
+    grid.innerHTML = visible
+      .map((job, i) => {
+        const card = renderCard(job, i);
+        const prev = visible[i - 1];
+        if (latestCombined && latestScope === "latest" && prev && latestIds.has(String(prev.id)) && !latestIds.has(String(job.id))) {
+          return `<div class="lip-divider" role="separator"><span>More recent Infopark jobs</span></div>${card}`;
+        }
+        return card;
+      })
+      .join("");
     renderUrgentSpotlightSection(savedOnly ? [] : jobs);
     renderMassHiringSection(savedOnly ? [] : jobs);
 
@@ -2811,13 +2837,12 @@
   updateHeroStats();
   if (LATEST) {
     const openNow = JOBS.filter((job) => deadlineStatus(job) !== "expired");
-    window.IPD_LATEST_COUNTS = {
-      latest: openNow.filter((job) => latestIds.has(String(job.id))).length,
-      more: openNow.filter((job) => !latestIds.has(String(job.id)) && isInfoparkJob(job)).length
-    };
+    const picks = openNow.filter((job) => latestIds.has(String(job.id))).length;
+    const more = openNow.filter((job) => !latestIds.has(String(job.id)) && isInfoparkJob(job)).length;
+    window.IPD_LATEST_COUNTS = { latest: latestCombined ? picks + more : picks, picks, more };
     window.dispatchEvent(new CustomEvent("ipd:latest-counts", { detail: window.IPD_LATEST_COUNTS }));
     window.addEventListener("ipd:latest-scope", (event) => {
-      latestScope = event.detail === "more" ? "more" : "latest";
+      latestScope = event.detail === "more" || event.detail === "picks" ? event.detail : "latest";
       visibleCount = PAGE_SIZE;
       updateHeroStats();
       render();
