@@ -120,6 +120,22 @@
   }
 
   const defaultLocation = parkPageLocation() || "all";
+
+  /* Latest Infopark page (/infopark-jobs/latest/): a hand-picked list from data/latest-infopark.js.
+     "latest" shows only that list; "more" shows the other Infopark jobs. Other pages are unaffected. */
+  const LATEST =
+    document.body.hasAttribute("data-latest-page") &&
+    window.IPD_LATEST_INFOPARK &&
+    Array.isArray(window.IPD_LATEST_INFOPARK.ids)
+      ? window.IPD_LATEST_INFOPARK
+      : null;
+  const latestIds = new Set(LATEST ? LATEST.ids.map(String) : []);
+  let latestScope = LATEST && new URLSearchParams(window.location.search).get("view") === "more" ? "more" : "latest";
+  function matchesScope(job) {
+    if (!LATEST) return true;
+    const inList = latestIds.has(String(job.id));
+    return latestScope === "latest" ? inList : !inList && isInfoparkJob(job);
+  }
   const jobIndex = new Map(JOBS.map((job, index) => [job, index]));
 
   /* Approved community posts arrive asynchronously (js/community-jobs.js). */
@@ -1053,6 +1069,7 @@
     if (activeSkills.size) params.set("skill", [...activeSkills].join(","));
     if (activeSalary !== "all") params.set("pay", activeSalary);
     if (roleQuery) params.set("role", roleQuery);
+    if (LATEST && latestScope === "more") params.set("view", "more");
 
     const qs = params.toString();
     const path = window.location.pathname || "/jobs/";
@@ -1258,6 +1275,7 @@
     }
     const list = JOBS.filter(
       (job) =>
+        matchesScope(job) &&
         matchesFilter(job) &&
         matchesStatus(job) &&
         matchesTag(job) &&
@@ -2062,6 +2080,7 @@
   /* ---------- hero stats + dynamic controls ---------- */
 
   function parkJobs(list) {
+    if (LATEST) return list.filter(matchesScope);
     if (defaultLocation === "all") return list;
     return list.filter((job) => jobRegion(job) === defaultLocation);
   }
@@ -2790,6 +2809,21 @@
 
   mergeExpiredJobs(); // pages that include /data/jobs-expired.js up front (e.g. Saved jobs)
   updateHeroStats();
+  if (LATEST) {
+    const openNow = JOBS.filter((job) => deadlineStatus(job) !== "expired");
+    window.IPD_LATEST_COUNTS = {
+      latest: openNow.filter((job) => latestIds.has(String(job.id))).length,
+      more: openNow.filter((job) => !latestIds.has(String(job.id)) && isInfoparkJob(job)).length
+    };
+    window.dispatchEvent(new CustomEvent("ipd:latest-counts", { detail: window.IPD_LATEST_COUNTS }));
+    window.addEventListener("ipd:latest-scope", (event) => {
+      latestScope = event.detail === "more" ? "more" : "latest";
+      visibleCount = PAGE_SIZE;
+      updateHeroStats();
+      render();
+      syncUrlFromFilters();
+    });
+  }
   buildTagChips();
   buildLocationOptions();
   buildCityCounts();

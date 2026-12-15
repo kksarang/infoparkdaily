@@ -3271,3 +3271,37 @@ body.jobs-discovery .ej-hero-park-btn[data-hero-park="cyberpark"].is-active { ba
     color: var(--ej-blue-mid);
   }
 }
+
+/* "Latest Infopark Jobs" pill in the hero links (/jobs/, /infopark-jobs/) */
+.ej-hero-links a.ej-hero-latest {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+}
+
+.ej-hero-links a.ej-hero-latest:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+html.theme-dark body.jobs-marketplace .ej-hero-links a.ej-hero-latest,
+body.jobs-marketplace.dark .ej-hero-links a.ej-hero-latest {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.ej-hero-latest-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3);
+  flex: none;
+}
