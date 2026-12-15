@@ -1,4 +1,4 @@
-/* Latest Infopark Jobs page (/infopark-jobs/latest/).
+/* Hand-picked job pages (/infopark-jobs/latest/, /infopark-jobs/hr/).
    The list lives in data/latest-infopark.js; js/jobs.js renders cards and filters.
    This file runs the "Newest picks / More Infopark jobs" switch, the counts and the share button. */
 (function () {
@@ -51,19 +51,19 @@
         tab.setAttribute("aria-selected", on ? "true" : "false");
       });
       const latest = scope === "latest";
-      $("lip-list-title").textContent = latest ? "Newest Infopark picks" : "More open Infopark jobs";
+      $("lip-list-title").textContent = latest ? cfg.listTitle || "Newest Infopark picks" : "More open Infopark jobs";
       $("lip-list-note").textContent = latest
-        ? `${latestCount} hand-picked from the Infopark portal${updated ? ` · ${updated}` : ""} · open a card for full details`
+        ? `${latestCount} ${cfg.noteLabel || "hand-picked from the Infopark portal"}${updated ? ` · ${updated}` : ""} · open a card for full details`
         : "Every other open Infopark job on InfoparkDaily · newest first";
       $("lip-next-kicker").textContent = latest ? "Seen the newest?" : "Just landed";
       $("lip-next-title").textContent = latest
         ? `${moreCount} more open jobs at Infopark`
-        : `${latestCount} newest Infopark picks`;
+        : `${latestCount} ${cfg.nextLabel || "newest Infopark picks"}`;
       $("lip-next-text").textContent = latest
         ? "Every other open Infopark job on InfoparkDaily, with the same filters."
         : "The latest hand-picked openings from the Infopark portal.";
       nextBtn.dataset.scope = latest ? "more" : "latest";
-      nextBtn.textContent = latest ? "See more Infopark jobs →" : "← Back to the newest picks";
+      nextBtn.textContent = latest ? "See more Infopark jobs →" : `← Back to ${cfg.nextLabel || "the newest picks"}`;
     }
 
     function setScope(scope, scroll) {
@@ -92,11 +92,11 @@
     const share = $("lip-share");
     if (share) {
       share.addEventListener("click", async () => {
-        const url = `${window.location.origin}/infopark-jobs/latest/`;
-        const title = "Latest Infopark Jobs | InfoparkDaily";
+        const url = `${window.location.origin}${window.location.pathname}`;
+        const title = `${cfg.title || "Latest Infopark Jobs"} | InfoparkDaily`;
         if (navigator.share) {
           try {
-            await navigator.share({ title, text: "The newest Infopark job openings", url });
+            await navigator.share({ title, text: cfg.title || "The newest Infopark job openings", url });
             return;
           } catch (_e) {
             /* fall through to copy */

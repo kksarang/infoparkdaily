@@ -386,6 +386,8 @@ JOBS = [
 
 
 def write_latest() -> None:
+    if LATEST.exists():
+        return  # now holds several lists (latest, hr); edit it by hand
     payload = {
         "updated": "2026-12-15",
         "title": "Latest Infopark Jobs",
