@@ -420,6 +420,11 @@
     var mailHref = email
       ? "mailto:" + email + "?subject=" + encodeURIComponent("Walk-in drive – " + main.company)
       : "";
+    /* Drives that need registration first (Google / Microsoft Forms, "register" links). */
+    var regHref = /^https?:/i.test(main.applyLink || "") &&
+      /forms\.gle|docs\.google\.com\/forms|forms\.cloud\.microsoft|forms\.office\.com|register/i.test(main.applyLink)
+      ? main.applyLink
+      : "";
 
     document.title = main.company + " Walk-in Drive · " + (dates || "Details") + " | InfoparkDaily";
     var desc = document.querySelector('meta[name="description"]');
@@ -477,7 +482,9 @@
       "<li>" + icon("briefcase") + roles.length + " open position" + (roles.length === 1 ? "" : "s") + "</li>"
     ].join("");
     var heroActions =
-      (mailHref ? "<a class=\"wk-btn wk-btn--primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email your resume</a>" : "") +
+      (regHref
+        ? "<a class=\"wk-btn wk-btn--primary\" href=\"" + esc(regHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + icon("check") + "Register for walk-in</a>"
+        : mailHref ? "<a class=\"wk-btn wk-btn--primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email your resume</a>" : "") +
       (venue ? "<a class=\"wk-btn wk-btn--ghost\" href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + icon("nav") + "Directions</a>" : "") +
       (phones.length ? "<a class=\"wk-btn wk-btn--ghost\" href=\"" + esc(telHref(phones[0])) + "\">" + icon("phone") + "Call</a>" : "");
 
@@ -525,6 +532,7 @@
       "<div class=\"wk-hero-id\">" + logoHtml(main) + "<div><p class=\"wk-hero-kicker\">We are hiring at</p><h1>" + esc(main.company) + "</h1></div></div>" +
       "<ul class=\"wk-hero-meta\">" + metaHtml + "</ul>" +
       (heroActions ? "<div class=\"wk-hero-actions\">" + heroActions + "</div>" : "") +
+      (regHref ? "<p class=\"wk-hero-reg\">" + icon("shield") + "Registration is required before you walk in.</p>" : "") +
       "</div>" + ticket + "</header>";
 
     /* ---- Quick stats ---- */
@@ -659,7 +667,8 @@
 
     /* ---- Mobile quick bar ---- */
     var mbar = [];
-    if (mailHref) mbar.push("<a class=\"wk-mbar-primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email resume</a>");
+    if (regHref) mbar.push("<a class=\"wk-mbar-primary\" href=\"" + esc(regHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + icon("check") + "Register</a>");
+    else if (mailHref) mbar.push("<a class=\"wk-mbar-primary\" href=\"" + esc(mailHref) + "\">" + icon("mail") + "Email resume</a>");
     if (phones.length) mbar.push("<a href=\"" + esc(telHref(phones[0])) + "\" aria-label=\"Call\">" + icon("phone") + "<span>Call</span></a>");
     if (venue) mbar.push("<a href=\"" + esc(mapsHref) + "\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Directions\">" + icon("nav") + "<span>Map</span></a>");
     var mbarHtml = mbar.length ? "<nav class=\"wk-mbar\" aria-label=\"Quick actions\">" + mbar.join("") + "</nav>" : "";
