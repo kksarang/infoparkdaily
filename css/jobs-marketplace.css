@@ -3305,3 +3305,232 @@ body.jobs-marketplace.dark .ej-hero-links a.ej-hero-latest {
   box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.3);
   flex: none;
 }
+
+/* ---------- Filter panel polish (js/jobs-filters-ux.js) ---------- */
+
+/* Group header: title · Multi · what is picked · count · chevron */
+body.jobs-marketplace .ipf-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--ej-ink);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-head,
+body.jobs-marketplace.dark .ipf-head {
+  color: var(--text);
+}
+
+body.jobs-marketplace .ipf-head:focus-visible {
+  outline: 2px solid var(--ej-blue-mid);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+body.jobs-marketplace .ipf-title {
+  flex: none;
+}
+
+body.jobs-marketplace .ipf-multi {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--ej-blue-soft);
+  color: var(--ej-blue);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-multi,
+body.jobs-marketplace.dark .ipf-multi {
+  color: #bfdbfe;
+}
+
+body.jobs-marketplace .ipf-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ej-blue-mid);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-summary,
+body.jobs-marketplace.dark .ipf-summary {
+  color: #93c5fd;
+}
+
+/* Summary only when folded; open groups show the chips themselves */
+body.jobs-marketplace .ej-filter-block:not(.ipf-collapsed) .ipf-summary {
+  visibility: hidden;
+}
+
+body.jobs-marketplace .ipf-badge {
+  flex: none;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--ej-blue);
+  color: #fff;
+  font-size: 0.68rem;
+  line-height: 1.25rem;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+body.jobs-marketplace .ipf-chev {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--ej-muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.18s ease;
+}
+
+body.jobs-marketplace .ipf-summary + .ipf-badge + .ipf-chev,
+body.jobs-marketplace .ipf-summary ~ .ipf-chev {
+  margin-left: 0;
+}
+
+body.jobs-marketplace .ej-filter-block:not(.ipf-collapsed) .ipf-chev {
+  transform: rotate(180deg);
+}
+
+body.jobs-marketplace .ej-filter-block.ipf-collapsed {
+  padding-bottom: 0.45rem;
+}
+
+body.jobs-marketplace .ej-filter-block.ipf-collapsed > :not(.ipf-head) {
+  display: none !important;
+}
+
+body.jobs-marketplace .ej-filter-block:not(.ipf-collapsed) > .ipf-head {
+  margin-bottom: 0.45rem;
+}
+
+/* Long lists: 8 chips first */
+body.jobs-marketplace .jobs-filters > .ipf-hide,
+body.jobs-marketplace .jobs-tags > .ipf-hide {
+  display: none !important;
+}
+
+body.jobs-marketplace .ipf-more {
+  margin-top: 0.5rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--ej-blue-mid);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.jobs-marketplace .ipf-more:hover {
+  text-decoration: underline;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-more,
+body.jobs-marketplace.dark .ipf-more {
+  color: #93c5fd;
+}
+
+/* Active filters row */
+body.jobs-marketplace .ipf-active {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  background: var(--ej-blue-soft);
+}
+
+body.jobs-marketplace .ipf-active-label {
+  margin: 0 0 0.45rem;
+  color: var(--ej-blue);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-active-label,
+body.jobs-marketplace.dark .ipf-active-label {
+  color: #bfdbfe;
+}
+
+body.jobs-marketplace .ipf-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+body.jobs-marketplace .ipf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0 0.4rem 0 0.7rem;
+  border: 1px solid var(--ej-blue);
+  border-radius: 999px;
+  background: var(--ej-card);
+  color: var(--ej-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+body.jobs-marketplace .ipf-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.jobs-marketplace .ipf-chip b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ej-blue);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+body.jobs-marketplace .ipf-chip:hover b,
+body.jobs-marketplace .ipf-chip:focus-visible b {
+  background: #e11d2e;
+}
+
+html.theme-dark body.jobs-marketplace .ipf-chip,
+body.jobs-marketplace.dark .ipf-chip {
+  color: var(--text);
+}
+
+body.jobs-marketplace .ej-filter-done {
+  white-space: nowrap;
+}

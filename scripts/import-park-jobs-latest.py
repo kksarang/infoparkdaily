@@ -643,6 +643,41 @@ INFOPARK_ROW_RE = re.compile(
     r'<a href="https://infopark.in/company-jobs/details/(\d+)/(\d+)"',
     re.I,
 )
+# Since Dec 2026 the listing is a grid of cards; the old portal id survives in a commented-out link.
+INFOPARK_CARD_META: dict[str, dict] = {}
+
+
+def infopark_card_rows(html: str) -> list[tuple[str, str, str, str, str, str]]:
+    rows = []
+    for card in html.split('<div class="company-area job-area">')[1:]:
+        ids = re.search(r"company-jobs/details/(\d+)/(\d+)", card)
+        title = re.search(r'<p class="comp-name[^"]*" title="([^"]*)"', card)
+        company = re.search(r'<p class="job-comp-name[^"]*" title="([^"]*)"', card)
+        if not (ids and title and company):
+            continue
+        dates = dict(re.findall(r"(Created|End) Date:\s*([0-9]{1,2}-[A-Za-z]{3}-[0-9]{4})", card))
+        spans = [re.sub(r"\s+", " ", unescape(x)).strip() for x in re.findall(r"<li[^>]*>.*?<span[^>]*>(.*?)</span>", card, re.S)]
+        new_url = re.search(r'href="(https://infopark\.in/jobs/[^"]+)"', card)
+        logo = re.search(r'<div class="job-comp-logo">\s*<img src="([^"]+)"', card)
+        cid, jid = ids.groups()
+        INFOPARK_CARD_META[jid] = {
+            "location": spans[0] if spans else "",
+            "experience": spans[1] if len(spans) > 1 and spans[1].lower() != "not specified" else "",
+            "mode": spans[2] if len(spans) > 2 and spans[2].lower() != "not specified" else "",
+            "url": new_url.group(1) if new_url else "",
+            "logo": logo.group(1) if logo else "",
+        }
+        rows.append((
+            dates.get("Created", "").replace("-", " "),
+            unescape(title.group(1)),
+            unescape(company.group(1)),
+            dates.get("End", "").replace("-", " "),
+            cid,
+            jid,
+        ))
+    return rows
+
+
 def infopark_max_pages() -> int:
     html = fetch("https://infopark.in/companies-job")
     pages = [int(p) for p in re.findall(r"companies-job\?page=(\d+)", html)]
@@ -665,7 +700,7 @@ def scrape_infopark_rows(pages: int | None = None) -> list[tuple[str, str, str, 
     for page in range(1, total_pages + 1):
         url = "https://infopark.in/companies-job" if page == 1 else f"https://infopark.in/companies-job?page={page}"
         html = fetch(url)
-        found = INFOPARK_ROW_RE.findall(html)
+        found = INFOPARK_ROW_RE.findall(html) or infopark_card_rows(html)
         if not found and page > 1:
             break
         for posted, title, company, deadline, company_id, job_id in found:
@@ -684,6 +719,100 @@ def scrape_infopark_rows(pages: int | None = None) -> list[tuple[str, str, str, 
             )
         time.sleep(0.1)
     return rows
+
+
+INFOPARK_HEAD_RESP = re.compile(r"respons|duties|what you.ll do|role|key result|day to day", re.I)
+
+
+def parse_infopark_new_detail(html: str) -> dict:
+    """Read the infopark.in/jobs/<company>/<slug> page (Dec 2026 layout)."""
+    m = re.search(r'<div class="job-description">(.*?)<div class="line">', html, re.S)
+    raw = m.group(1) if m else ""
+    # Some pages repeat the whole description as escaped HTML text; drop those paragraphs.
+    raw = re.sub(r"(?is)<p>(?:(?!</p>).)*?&lt;(?:(?!</p>).)*?</p>", " ", raw)
+    raw = re.sub(r"<li[^>]*>", "\n• ", raw, flags=re.I)
+    text = strip_html(raw)
+    prose, resp, reqs = [], [], []
+    heading = ""
+    for line in clean_lines(text):
+        if not line:
+            continue
+        bullet = re.match(r"^(?:[•\*\-–]+|\d+[.)])\s*(.+)$", line)
+        if bullet:
+            item = bullet.group(1).strip(" .")
+            if 3 <= len(item) <= 400:
+                (resp if INFOPARK_HEAD_RESP.search(heading) else reqs).append(item)
+            continue
+        if len(line) <= 60 and (line.endswith(":") or line.isupper() or re.match(r"^(about|key|required|requirements|responsibilit|qualification|skills|eligibility|what|why|benefits|good to have|preferred|education)", line, re.I)):
+            heading = line
+            continue
+        prose.append(line)
+    work = re.sub(r"\s+", " ", " ".join(prose)).strip()
+    if len(work) > 1500:
+        work = work[:1500].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    mail = re.search(r'class="j-info[^"]*".*?mailto:([^"?]+)', html, re.S)
+    email = mail.group(1).strip() if mail else ""
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", email) or re.search(r"do\.?not|noreply|no-reply", email, re.I):
+        email = ""
+    if not email:
+        found = [e for e in pick_emails(text) if not SKIP_EMAIL_RE.search(e)]
+        email = found[0] if found else ""
+    form = GOOGLE_FORM_RE.search(html)
+    # A company careers link inside the description ("apply through https://…")
+    links = [u for u in re.findall(r'href="(https?://[^"]+)"', raw) if "infopark.in" not in u]
+    if not links and re.search(r"apply|submit your cv", text, re.I):
+        links = [u for u in re.findall(r"https?://[^\s<>\"']+", raw) if "infopark.in" not in u]
+    return {
+        "careersLink": links[0].rstrip(".,)") if links else "",
+        "work": work,
+        "responsibilities": resp[:14],
+        "requirements": reqs[:14],
+        "email": email,
+        "phone": pick_phone(text),
+        "googleForm": form.group(0) if form else "",
+        "text": text,
+    }
+
+
+def fill_from_new_detail(job: dict, html: str, title: str) -> bool:
+    d = parse_infopark_new_detail(html)
+    if not (d["work"] or d["responsibilities"] or d["requirements"]):
+        return False
+    meta = INFOPARK_CARD_META.get(job["hiringNotes"].split("job id ")[-1].split(".")[0].strip(), {})
+    if d["work"]:
+        job["workDetails"] = d["work"]
+        job["description"] = d["work"][:280].rsplit(" ", 1)[0] + ("…" if len(d["work"]) > 280 else "")
+    job["responsibilities"] = d["responsibilities"]
+    job["requirements"] = d["requirements"]
+    exp, exp_range = infer_exp_from_text(title, (meta.get("experience") or "") + "\n" + d["text"])
+    if meta.get("experience") and len(meta["experience"]) <= 30:
+        exp_range = meta["experience"]
+        if re.search(r"fresher|^0", exp_range, re.I) and exp == "experienced":
+            exp = "both"
+    if exp_range and len(exp_range) > 40:
+        exp_range = ""
+    job["experience"], job["experienceRange"], job["experienceYears"] = exp, exp_range, exp_range
+    link = job["officialLinks"]["infoparkJob"]
+    page = meta.get("url") or link
+    if d["email"]:
+        job["email"] = d["email"]
+        job["applyLink"] = f"mailto:{d['email']}?subject={quote(title)}"
+    if d["careersLink"] and not d["email"]:
+        job["applyLink"] = d["careersLink"]
+    if d["googleForm"]:
+        job["applyLink"] = d["googleForm"]
+    if d["phone"]:
+        job["phone"] = format_phone_display(d["phone"])
+    how = []
+    if d["googleForm"]:
+        how.append(f"Apply through the Google Form: {d['googleForm']}.")
+    if d["careersLink"] and not d["email"]:
+        how.append(f"Apply on the company's careers page: {d['careersLink']}.")
+    if d["email"]:
+        how.append(f"Email your updated resume to {d['email']}.")
+    how.append(f"Official Infopark listing: {page} (portal id {link.rsplit('/', 1)[-1]}).")
+    job["howToApply"] = " ".join(how)
+    return True
 
 
 def build_infopark() -> list[dict]:
@@ -746,9 +875,20 @@ def build_infopark() -> list[dict]:
                 "alertBucket": "upcoming",
                 "officialLinks": {"infoparkJob": link},
             }
+        meta = INFOPARK_CARD_META.get(job_id) or {}
+        if meta.get("location") and meta["location"].lower() != "not specified":
+            job["location"] = meta["location"]
+            job["address"] = meta["location"] + ", Kerala"
+            job["workMode"] = "On-site · " + meta["location"]
+        if meta.get("mode"):
+            job["workMode"] = meta["mode"]
+        if meta.get("logo"):
+            job["logo"] = meta["logo"]
         try:
             html = fetch(link)
             filled = apply_infopark_detail(job, html, link)
+            if not filled or not (job.get("requirements") or job.get("responsibilities")):
+                filled = fill_from_new_detail(job, html, title) or filled
             if not filled:
                 print(f"  kept placeholder {job_id} (page did not match)")
             time.sleep(0.2)

@@ -1,4 +1,4 @@
-const CACHE_NAME = "infoparkdaily-v480-latestmix-20261215";
+const CACHE_NAME = "infoparkdaily-v481-filters-20261220";
 const PRELOAD_ASSETS = [
   "./",
   "./jobs/",
@@ -42,7 +42,7 @@ const PRELOAD_ASSETS = [
   "./css/sarang.css?v=20261030revamp",
   "./js/sarang.js?v=20261030revamp",
   "./css/onam.css?v=20260904v",
-  "./css/jobs-marketplace.css?v=20261215lip",
+  "./css/jobs-marketplace.css?v=20261220ipf2",
   "./css/recruit-premium.css?v=20260905g",
   "./css/product-theme.css?v=20260905c",
   "./css/contact-premium.css?v=20260911i",
